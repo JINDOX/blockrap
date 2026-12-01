@@ -1,0 +1,31 @@
+{
+  "schema": "blockrap/1",
+  "name": "Glass Dome",
+  "description": "A glass dome with a radius of 12 blocks over a stone floor, with a doorway on the south side. Stand at its centre.",
+  "palette": {
+    "glass": "minecraft:glass",
+    "floor": "minecraft:smooth_stone"
+  },
+  "steps": [
+    {
+      "op": "cylinder",
+      "base": [0, -1, 0],
+      "radius": 12,
+      "height": 1,
+      "block": "floor"
+    },
+    {
+      "op": "sphere",
+      "center": [0, 0, 0],
+      "radius": 12,
+      "block": "glass",
+      "hollow": true,
+      "half": "top"
+    },
+    {
+      "op": "clear",
+      "from": [-1, 0, 10],
+      "to": [1, 2, 13]
+    }
+  ]
+}

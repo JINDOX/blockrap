@@ -1,0 +1,2 @@
+# Same line endings on every computer, so a checkout never shows fake changes.
+* text=auto eol=lf

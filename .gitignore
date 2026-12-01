@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+build/
+dist/
+
+# Secrets and private settings - never commit these
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.privacy-terms
+.local/
+
+# Generated build output
+/out/
+*.mcpack
+*.mcaddon
+*.mcworld
+*.litematic
+
+# Editors and OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

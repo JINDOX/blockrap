@@ -1,0 +1,102 @@
+{
+  "schema": "blockrap/1",
+  "name": "Cottage",
+  "description": "A small 9 by 7 cottage with a stepped roof. Stand at its south-west corner.",
+  "palette": {
+    "floor": "minecraft:oak_planks",
+    "wall": {
+      "java": "minecraft:bricks",
+      "bedrock": "minecraft:brick_block"
+    },
+    "post": "minecraft:oak_log",
+    "roof": "minecraft:spruce_planks",
+    "glass": "minecraft:glass",
+    "light": "minecraft:glowstone"
+  },
+  "steps": [
+    {
+      "op": "box",
+      "from": [0, 0, 0],
+      "to": [8, 0, 6],
+      "block": "floor"
+    },
+    {
+      "op": "set",
+      "at": [4, 0, 3],
+      "block": "light"
+    },
+    {
+      "op": "box",
+      "from": [0, 1, 0],
+      "to": [8, 4, 6],
+      "block": "wall",
+      "mode": "walls",
+      "inside": "air"
+    },
+    {
+      "op": "fill",
+      "from": [0, 1, 0],
+      "to": [0, 4, 0],
+      "block": "post"
+    },
+    {
+      "op": "fill",
+      "from": [8, 1, 0],
+      "to": [8, 4, 0],
+      "block": "post"
+    },
+    {
+      "op": "fill",
+      "from": [0, 1, 6],
+      "to": [0, 4, 6],
+      "block": "post"
+    },
+    {
+      "op": "fill",
+      "from": [8, 1, 6],
+      "to": [8, 4, 6],
+      "block": "post"
+    },
+    {
+      "op": "clear",
+      "from": [4, 1, 0],
+      "to": [4, 2, 0]
+    },
+    {
+      "op": "set",
+      "at": [2, 2, 0],
+      "block": "glass"
+    },
+    {
+      "op": "set",
+      "at": [6, 2, 0],
+      "block": "glass"
+    },
+    {
+      "op": "set",
+      "at": [2, 2, 6],
+      "block": "glass"
+    },
+    {
+      "op": "set",
+      "at": [6, 2, 6],
+      "block": "glass"
+    },
+    {
+      "op": "set",
+      "at": [0, 2, 3],
+      "block": "glass"
+    },
+    {
+      "op": "set",
+      "at": [8, 2, 3],
+      "block": "glass"
+    },
+    {
+      "op": "pyramid",
+      "from": [-1, 5, -1],
+      "to": [9, 5, 7],
+      "block": "roof"
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+name: Bug report
+description: Something in Blockrap does not work the way the documentation says
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for taking the time. Please do **not** paste passwords, server addresses, world files or personal data.
+        A security problem goes through the private form on the Security tab, not here.
+  - type: input
+    id: version
+    attributes:
+      label: Blockrap version
+      description: The output of `blockrap --version`.
+      placeholder: blockrap 0.1.0
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Operating system and Python version
+      placeholder: Windows 11, Python 3.12
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: What did you run?
+      description: The exact command, and the blueprint (or the name of the example).
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect to happen?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened instead?
+      description: Paste the whole message.
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy check
+      options:
+        - label: I removed passwords, server addresses, world files and personal data from this report.
+          required: true

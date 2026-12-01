@@ -1,0 +1,56 @@
+name: Result from the game
+description: Tell us what happened when you ran a pack or a live build in Minecraft
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The packs this project writes are unit-tested but have not been run in the game by the maintainers, so your result helps a lot. A short report is enough.
+        Please do **not** paste passwords, server addresses or world files.
+  - type: dropdown
+    id: edition
+    attributes:
+      label: Edition
+      options:
+        - Java Edition
+        - Bedrock Edition
+    validations:
+      required: true
+  - type: input
+    id: game-version
+    attributes:
+      label: Exact game version
+      placeholder: "For example 1.21.x"
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: How did you make and use the pack?
+      description: The blueprint (or example name) and the commands you ran.
+      render: shell
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: Result
+      options:
+        - It worked as expected
+        - It worked, with problems
+        - It did not work
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: What did you see?
+      description: Error messages from the game, or a short description. A screenshot is welcome if it shows no private information.
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy check
+      options:
+        - label: I removed passwords, server addresses, world files and personal data from this report.
+          required: true

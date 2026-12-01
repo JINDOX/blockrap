@@ -1,0 +1,19 @@
+# Private terms: words that must never appear in this project or in a commit.
+#
+# 1. Copy this file to a place OUTSIDE the project (for example your home folder).
+# 2. In your copy, replace the three examples at the bottom with your own words.
+# 3. Give the copy to the scripts:
+#      python3 scripts/publish.py --email ... --deny-file /path/to/your-copy
+#      python3 scripts/install_hooks.py --deny-file /path/to/your-copy
+#
+# Rules: one word or phrase per line. A line that starts with # is a comment. A line that starts
+# with w: matches whole words only, which is good for short words.
+# The checks never print these words. A hit is shown as <term #N>, where N is the number of the term.
+#
+# Ideas for your list: your first and family name in every spelling you use, a nickname that is not
+# your GitHub name, your city, your school or employer, club names, a phone number, and the user
+# name of your computer account.
+
+replace-me-first-name
+replace-me-family-name
+w:replace-me-city

@@ -1,0 +1,43 @@
+# Compatibility
+
+This page says what has been checked and what has not. When it says "not verified", please believe it, and please report what you see.
+
+## Summary
+
+| Area | Status | How it was checked |
+|---|---|---|
+| Blueprint format and validation | Verified | Unit tests for every operation and every limit |
+| Command generation (`fill`, `setblock`, splitting at the fill limit, relative and absolute coordinates) | Verified against the written rules | Unit tests |
+| Java datapack layout | Checked against public documentation, **not run in the game** | Unit tests of the files written |
+| Bedrock behavior pack layout | Checked against public documentation, **not run in the game** | Unit tests of the files written |
+| RCON client | Tested against a fake server written separately from the client, **not against a real Minecraft server** | Unit tests with a threaded fake server |
+| Skill audit | Verified on the inputs listed in [AUDIT](AUDIT.md) | Unit tests and a real scan |
+| Python 3.9, 3.10, 3.11, 3.12, 3.13 | The full test suite passed on all five on Linux | Run by hand before release |
+| Windows and macOS | **Not tested by hand.** The code uses `pathlib`, and the packs are written with `\n` line endings. | The GitHub workflow is set up to test both once the project is public |
+
+## Java Edition
+
+- **Folder name.** Java 1.21 and newer read functions from a folder called `function` (singular). Older versions use `functions`. Pass `--legacy-folder` for 1.20.x.
+- **Pack format.** `pack.mcmeta` gets a `pack_format`, a wide `supported_formats` range, and `min_format` and `max_format` (fields that some newer versions use instead). The defaults are a best effort. **The numbers for the newest game versions have not been verified.** If your game says the pack is out of date, set the numbers yourself with `--pack-format`, `--min-format` and `--max-format`. The Minecraft Wiki page "Pack format" lists them.
+- **Chunks.** `fill` and `setblock` only work in loaded chunks. Stand next to the build area.
+- **Limits.** One `fill` is at most 32,768 blocks, and a function stops after the game's command chain limit. See [editions](../skills/blockrap-build/references/editions.md) for the numbers and for `--part-size` and `--spread`.
+
+## Bedrock Edition
+
+- The behavior pack has a `manifest.json` (format version 2) with one `data` module, and the commands live in `functions/blockrap/NAME.mcfunction`. Run them with `/function blockrap/NAME`.
+- `min_engine_version` defaults to 1.21.0. Change it with `--min-engine`.
+- **UUIDs.** The two pack UUIDs are derived from the namespace and the build name. Two different builds never share a UUID, and rebuilding the same build gives the same UUIDs. Use `--uuid-seed` or `--random-uuids` to change that.
+- **Block ids.** A few ids differ between the editions (for example Java `bricks` and Bedrock `brick_block`). Blockrap maps only pairs that are unambiguous and warns when it sees a bare id that looks like it is for the other edition.
+- **Block states.** They are passed through as you write them. Java and Bedrock use different state names, so write states for the edition you compile for.
+- Bedrock servers have no RCON, so `blockrap send` is for Java only.
+
+## Not verified yet
+
+1. Running the generated packs in the game, on any version.
+2. Pack-format numbers for the newest Java versions.
+3. Behaviour of very large builds on slow servers.
+4. Windows and macOS runs of the test suite.
+
+## Tell us what you saw
+
+Open an issue with the game edition and exact version, the blueprint (or the example name), the command you ran, what you expected, and what happened. Please do not include world files, server addresses or passwords.
