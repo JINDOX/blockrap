@@ -1,0 +1,60 @@
+{
+  "schema": "blockrap/1",
+  "name": "Stone Bridge",
+  "description": "A stone bridge 13 blocks long and 3 wide, with low walls and lanterns. Stand at the middle of its west end and face east.",
+  "palette": {
+    "deck": "minecraft:stone_bricks",
+    "pillar": "minecraft:cobblestone",
+    "wall": "minecraft:cobblestone",
+    "lantern": "minecraft:lantern"
+  },
+  "steps": [
+    {
+      "op": "box",
+      "from": [0, 0, -1],
+      "to": [12, 0, 1],
+      "block": "deck"
+    },
+    {
+      "op": "fill",
+      "from": [3, -5, -1],
+      "to": [3, -1, 1],
+      "block": "pillar"
+    },
+    {
+      "op": "fill",
+      "from": [9, -5, -1],
+      "to": [9, -1, 1],
+      "block": "pillar"
+    },
+    {
+      "op": "fill",
+      "from": [0, 1, -1],
+      "to": [12, 1, -1],
+      "block": "wall"
+    },
+    {
+      "op": "fill",
+      "from": [0, 1, 1],
+      "to": [12, 1, 1],
+      "block": "wall"
+    },
+    {
+      "op": "repeat",
+      "count": 4,
+      "offset": [4, 0, 0],
+      "steps": [
+        {
+          "op": "set",
+          "at": [0, 2, -1],
+          "block": "lantern"
+        },
+        {
+          "op": "set",
+          "at": [0, 2, 1],
+          "block": "lantern"
+        }
+      ]
+    }
+  ]
+}

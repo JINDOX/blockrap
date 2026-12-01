@@ -2,6 +2,19 @@
 
 Thank you for helping. This is a small project, so the rules are few. They exist to keep the project safe and original.
 
+## Your first contribution, in 10 minutes
+
+You do not need to write code to help. Pick what you enjoy:
+
+| You like | You can | Start here |
+|---|---|---|
+| Building in the game | Add a blueprint of your own design | [examples/community](examples/community/README.md) |
+| Playing and testing | Add a row to the in-game verification log | [docs/VERIFIED.md](docs/VERIFIED.md) |
+| Languages | Translate the README | [docs/TRANSLATING.md](docs/TRANSLATING.md) |
+| Code | Take an issue labelled [good first issue](https://github.com/jindox/blockrap/labels/good%20first%20issue) | The issue list |
+
+You do not need to ask first. Open a pull request, or comment on an issue to say that you are working on it, so that two people do not do the same work. The checks (tests, skill checks and the self-audit) run on every pull request and must pass. The maintainer reads every pull request as time allows, and small, focused changes are merged faster. Your commit keeps your name in the project history.
+
 ## Ground rules
 
 1. **Original work only.** Write your own code and your own words. Do not paste code, documentation or skill text from other projects, not even a few lines. If an idea comes from somewhere else, say so in the pull request and write it in your own words and structure. If a file from another project must be included, open an issue first: it needs a compatible licence, its licence and copyright notice must stay with it, and it must be listed in [docs/PROVENANCE.md](docs/PROVENANCE.md).
@@ -30,10 +43,10 @@ Before you open a pull request, all three checks must pass. Keep your code worki
 |---|---|
 | `blockrap/` | The package: `blueprint` (checks the JSON), `geometry` (shapes), `emit` (commands), `packs` (datapack and behavior pack), `rcon` (live build), `cli`, and `audit/` (the scanner) |
 | `skills/` | Skills for AI assistants |
-| `examples/` | Three blueprints |
+| `examples/` | Three blueprints, and `community/` with blueprints from other people |
 | `tests/` | Unit tests, including tests that check the documentation |
 | `tools/` | `check_skills.py` (skill structure) and `similarity.py` (copied-text finder) |
-| `docs/` | Plan, audit notes, provenance, compatibility, privacy and legal pages |
+| `docs/` | Plan, audit notes, provenance, compatibility, in-game verification log, translation guide, privacy and legal pages |
 
 ## Adding a blueprint operation
 
@@ -56,7 +69,7 @@ Make a folder in `skills/` named like the skill, with a `SKILL.md` that starts w
 
 ## Reporting what you saw in the game
 
-The packs are unit-tested but have not been run in the game by the maintainers, so your report is valuable. Open an issue with the game edition and exact version, the blueprint (or example name), the command you ran, what you expected, and what happened. Do not include your world files, server address or passwords.
+The packs are unit-tested but have not been run in the game by the maintainers, so your report is valuable. Add a row to [the verification log](docs/VERIFIED.md) with a pull request, or open an issue with the game edition and exact version, the blueprint (or example name), the command you ran, what you expected, and what happened. Do not include your world files, server address or passwords.
 
 ## Pull requests
 

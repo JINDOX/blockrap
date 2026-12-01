@@ -13,7 +13,7 @@ This page says what has been checked and what has not. When it says "not verifie
 | RCON client | Tested against a fake server written separately from the client, **not against a real Minecraft server** | Unit tests with a threaded fake server |
 | Skill audit | Verified on the inputs listed in [AUDIT](AUDIT.md) | Unit tests and a real scan |
 | Python 3.9, 3.10, 3.11, 3.12, 3.13 | The full test suite passed on all five on Linux | Run by hand before release |
-| Windows and macOS | **Not tested by hand.** The code uses `pathlib`, and the packs are written with `\n` line endings. | The GitHub workflow is set up to test both once the project is public |
+| Windows and macOS | The full test suite passes on both, with Python 3.9 to 3.13, in the GitHub workflow. **Not tried by hand.** The first run found one test that could not start Python 3.9 and 3.10 on Windows; it is fixed. | GitHub Actions, on every push |
 
 ## Java Edition
 
@@ -33,10 +33,10 @@ This page says what has been checked and what has not. When it says "not verifie
 
 ## Not verified yet
 
-1. Running the generated packs in the game, on any version.
+1. Running the generated packs in the game, on any version. [The verification log](VERIFIED.md) is where results are collected.
 2. Pack-format numbers for the newest Java versions.
 3. Behaviour of very large builds on slow servers.
-4. Windows and macOS runs of the test suite.
+4. Windows and macOS runs by hand. (The automatic runs pass.)
 
 ## Tell us what you saw
 

@@ -105,7 +105,7 @@ Every row has tests. Details: [SECURITY.md](SECURITY.md).
 ```text
 blockrap/        the Python package (blueprint, geometry, emit, packs, rcon, cli, audit/)
 skills/          eleven skills for AI assistants
-examples/        three blueprints
+examples/        three blueprints, and community/ for builds shared by other people
 tests/           unit tests
 tools/           developer checks (skill structure, copied-text finder)
 docs/            plan, audit notes, provenance, compatibility, privacy, legal
@@ -119,7 +119,7 @@ python3 tools/check_skills.py
 blockrap audit . --exclude "tests/*"
 ```
 
-Please read [CONTRIBUTING.md](CONTRIBUTING.md) first. Security problems go through the private route in [SECURITY.md](SECURITY.md), not a public issue.
+Please read [CONTRIBUTING.md](CONTRIBUTING.md) first. It starts with ways to help that need no code: share a build, log what you saw in the game, or translate this page. Security problems go through the private route in [SECURITY.md](SECURITY.md), not a public issue.
 
 ## Licence
 

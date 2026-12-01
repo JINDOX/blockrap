@@ -28,6 +28,10 @@ Then follow the `README.txt` that `compile` puts inside each pack. In short:
 
 The build appears relative to where you stand: x grows east, y grows up, z grows south.
 
+## Builds from the community
+
+Other people's blueprints live in [community/](community/README.md). Each one is checked by the tests for both editions. You can add yours: the guide there takes about ten minutes.
+
 ## Make your own
 
 Copy one file, change the numbers, and run `blockrap validate` again. Every problem is listed at once, with a path such as `$.steps[3].to`. The full format is in [the blueprint reference](../skills/blockrap-build/references/blueprint-format.md), and [ten ready-made step patterns](../skills/blockrap-design/references/patterns.md) show common shapes.
