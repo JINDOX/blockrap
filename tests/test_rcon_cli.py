@@ -505,6 +505,9 @@ class TestCliSend(CliCase, ServerCase):
 class TestEntryPoint(unittest.TestCase):
     def test_python_dash_m(self):
         env = {"PATH": os.environ.get("PATH", ""), "PYTHONPATH": str(ROOT), "PYTHONDONTWRITEBYTECODE": "1"}
+        for key in ("SYSTEMROOT", "SYSTEMDRIVE", "TEMP", "TMP"):  # older Pythons on Windows cannot start without SYSTEMROOT
+            if key in os.environ:
+                env[key] = os.environ[key]
         done = subprocess.run([sys.executable, "-m", "blockrap", "example", "--list"], cwd=str(ROOT), env=env,
                               capture_output=True, text=True, timeout=60)
         self.assertEqual(done.returncode, 0, done.stderr)
