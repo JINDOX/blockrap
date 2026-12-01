@@ -25,6 +25,12 @@ jobs:
         # ubuntu-24.04 is pinned: the newest Ubuntu image has no Python 3.9 build, which this project still supports.
         os: [ubuntu-24.04, windows-latest, macos-latest]
         python: ["3.9", "3.10", "3.11", "3.12", "3.13"]
+        exclude:
+          # GitHub's macOS machines are scarce. With five macOS jobs at once, some were cancelled while they waited
+          # for a machine ("The job was not acquired by Runner"). The oldest and the newest Python on macOS are kept.
+          - {os: macos-latest, python: "3.10"}
+          - {os: macos-latest, python: "3.11"}
+          - {os: macos-latest, python: "3.12"}
     steps:
       - name: Check out the code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

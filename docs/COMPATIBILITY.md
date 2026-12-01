@@ -13,7 +13,7 @@ This page says what has been checked and what has not. When it says "not verifie
 | RCON client | Tested against a fake server written separately from the client, **not against a real Minecraft server** | Unit tests with a threaded fake server |
 | Skill audit | Verified on the inputs listed in [AUDIT](AUDIT.md) | Unit tests and a real scan |
 | Python 3.9, 3.10, 3.11, 3.12, 3.13 | The full test suite passed on all five on Linux | Run by hand before release |
-| Windows and macOS | The full test suite passes on both, with Python 3.9 to 3.13, in the GitHub workflow. **Not tried by hand.** The first run found one test that could not start Python 3.9 and 3.10 on Windows; it is fixed. | GitHub Actions, on every push |
+| Windows and macOS | The full test suite passes in the GitHub workflow: on Windows with Python 3.9 to 3.13, on macOS with Python 3.9 and 3.13. **Not tried by hand.** The first run found one test that could not start Python 3.9 and 3.10 on Windows; it is fixed. GitHub's macOS machines are scarce, so the macOS runs for 3.10, 3.11 and 3.12 were dropped from the workflow after some of them were cancelled while waiting for a machine. They had passed before that. | GitHub Actions, on every push |
 
 ## Java Edition
 

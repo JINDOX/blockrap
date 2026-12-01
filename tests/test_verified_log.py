@@ -156,8 +156,8 @@ class TestTheCheckItself(unittest.TestCase):
         self.assertEqual(self.check(notes="x" * MAX_NOTES), [])
 
     def test_hidden_characters_are_refused(self):
-        self.assertTrue(self.check(notes="looks fine‮"))
-        self.assertTrue(self.check(notes="zero​width"))
+        self.assertTrue(self.check(notes="looks fine\u202e"))
+        self.assertTrue(self.check(notes="zero\u200bwidth"))
 
     def test_the_table_reader_stops_at_the_end_of_the_table(self):
         text = "# T\n\n## Log\n\n| a | b |\n|---|---|\n| 1 | 2 |\n\nAfter the table | not a row\n"

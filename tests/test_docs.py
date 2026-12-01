@@ -9,7 +9,9 @@ These tests read the Markdown files and check what they claim:
   * every `test_name` that a document points to exists in tests/,
   * numbers in the format reference equal the constants in the code,
   * relative links and repository paths written in the documents exist,
-  * the files in examples/ are exactly what `blockrap example` prints.
+  * the files in examples/ are exactly what `blockrap example` prints,
+  * the command output that the READMEs show is what the tool really writes,
+  * Arabic pages keep code blocks outside right-to-left blocks.
 
 The seven skills that came from the project owner's older work are not checked here; they have
 their own structure test in tests/test_tools.py.
@@ -22,6 +24,7 @@ import io
 import json
 import re
 import shlex
+import tempfile
 import unittest
 from dataclasses import dataclass
 from pathlib import Path
@@ -33,7 +36,7 @@ from blockrap.audit.__main__ import build_parser as audit_parser
 from blockrap.blueprint import BlueprintError, build, parse
 from blockrap.emit import FILL_LIMIT, EmitOptions, compile_commands
 from blockrap.examples import EXAMPLES, example_json
-from blockrap.packs import BEDROCK_FILE_LIMIT, CHAIN_LIMIT, CHAIN_MARGIN
+from blockrap.packs import BEDROCK_FILE_LIMIT, CHAIN_LIMIT, CHAIN_MARGIN, PackOptions, render_pack
 from tools import check_skills
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -104,6 +107,37 @@ def fences(path: Path) -> List[Fence]:
 def all_fences() -> Iterator[Fence]:
     for p in doc_files():
         yield from fences(p)
+
+
+def rtl_code_fences(path: Path) -> List[int]:
+    """Line numbers of code blocks that open inside a right-to-left <div>.
+
+    Inside such a block a browser lays the code out right to left, and punctuation at the end of a line moves to
+    the wrong side. So the rule is: text goes in the block, code stays outside it. CONTRIBUTING.md and
+    docs/TRANSLATING.md give the same rule to translators.
+    """
+    stack: List[bool] = []
+    marker: Optional[str] = None
+    bad: List[int] = []
+    for number, line in enumerate(path.read_text(encoding="utf-8").split("\n"), 1):
+        if marker is not None:
+            if re.match(r"^\s*%s\s*$" % re.escape(marker), line):
+                marker = None
+            continue
+        opening = re.match(r"^\s*(`{3,}|~{3,})", line)
+        if opening:
+            marker = opening.group(1)
+            if any(stack):
+                bad.append(number)
+            continue
+        # A tag that is only mentioned inside an inline code span is not a real tag.
+        for tag in re.finditer(r"<(/?)div\b([^>]*)>", re.sub(r"`[^`]*`", "", line), re.I):
+            if tag.group(1):
+                if stack:
+                    stack.pop()
+            else:
+                stack.append(bool(re.search(r"""\bdir\s*=\s*["']?rtl""", tag.group(2), re.I)))
+    return bad
 
 
 def documented_commands(path: Path) -> Iterator[Tuple[int, str, bool]]:
@@ -368,6 +402,58 @@ class ExampleFileTests(unittest.TestCase):
         for p in sorted((ROOT / "examples").glob("*.json")):
             with self.subTest(p.name):
                 compiles_everywhere(self, parse(p.read_text(encoding="utf-8")), p.name)
+
+
+class OutputSampleTests(unittest.TestCase):
+    """A block tagged `text blockrap-output NAME` shows the real start of the Java function of example NAME."""
+
+    @staticmethod
+    def samples() -> List[Fence]:
+        return [f for f in all_fences() if f.lang == "text" and "blockrap-output" in f.tags]
+
+    def test_both_readmes_show_a_sample(self):
+        found = sorted(f.path.name for f in self.samples() if f.path.parent == ROOT)
+        self.assertEqual(found, ["README.ar.md", "README.md"])
+
+    def test_samples_are_what_the_tool_writes(self):
+        for fence in self.samples():
+            with self.subTest(fence.where()):
+                at = fence.tags.index("blockrap-output") + 1
+                name = fence.tags[at] if at < len(fence.tags) else ""
+                self.assertIn(name, EXAMPLES, "write the example name after blockrap-output")
+                shown = [ln for ln in fence.body.split("\n") if ln.strip()]
+                self.assertTrue(shown, "the sample is empty")
+                bp = parse(example_json(name))
+                commands = compile_commands(bp, EmitOptions(target="java"))
+                files, _warnings = render_pack(commands, PackOptions(target="java", name=bp.name, slug=bp.slug))
+                lines = files["data/blockrap/function/%s.mcfunction" % bp.slug].split("\n")
+                comments = 0
+                while comments < len(lines) and lines[comments].startswith("#"):
+                    comments += 1
+                self.assertEqual(comments, 2, "the pages say that two comment lines come first")
+                self.assertEqual(lines[comments:comments + len(shown)], shown)
+
+
+class RtlLayoutTests(unittest.TestCase):
+    def test_code_blocks_stay_outside_right_to_left_blocks(self):
+        for path in doc_files():
+            with self.subTest(path.relative_to(ROOT).as_posix()):
+                self.assertEqual(rtl_code_fences(path), [], "close the rtl <div> before a code block and open it again after")
+
+    def test_the_arabic_readme_uses_right_to_left_blocks(self):
+        text = (ROOT / "README.ar.md").read_text(encoding="utf-8")
+        self.assertIn('<div dir="rtl" lang="ar">', text)
+        self.assertEqual(text.count("<div"), text.count("</div>"), "every block must be closed")
+
+    def test_the_checker_itself_catches_code_inside_a_block(self):
+        inside = '<div dir="rtl" lang="ar">\n\nنص\n\n```bash\nblockrap --help\n```\n\n</div>\n'
+        outside = '<div dir="rtl" lang="ar">\n\nنص\n\n</div>\n\n```bash\nblockrap --help\n```\n'
+        mention = 'Write `<div dir="rtl">` around the text.\n\n```bash\nblockrap --help\n```\n'
+        with tempfile.TemporaryDirectory() as d:
+            for name, text, expected in (("in.md", inside, [5]), ("out.md", outside, []), ("note.md", mention, [])):
+                path = Path(d) / name
+                path.write_text(text, encoding="utf-8")
+                self.assertEqual(rtl_code_fences(path), expected, name)
 
 
 if __name__ == "__main__":

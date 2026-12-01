@@ -1,6 +1,16 @@
 # Blockrap
 
-Describe a build in a small JSON file. Blockrap checks it and turns it into a **Java Edition datapack** or a **Bedrock Edition behavior pack**. On your own computer it can also build live in your Java world. It also contains a scanner that checks AI skills and zip files for safety and privacy problems before you install them.
+> **Blueprint in, build out.** Describe a build in a small JSON file and compile it into a Minecraft **Java datapack** or a **Bedrock behavior pack**. The same toolkit **audits AI skills and zip files** for secrets, prompt injection and privacy leaks, without running them. Pure Python, no dependencies, MIT licence.
+
+[![CI](https://github.com/jindox/blockrap/actions/workflows/ci.yml/badge.svg)](https://github.com/jindox/blockrap/actions/workflows/ci.yml)
+
+**Why you might like it**
+
+- **No dependencies.** Python's standard library only. Python 3.9 to 3.13.
+- **Plain output you can read.** A pack is a text file of `fill` and `setblock` commands (see the quick start below). No binary files and no hidden steps.
+- **Safe by design.** A blueprint is data and is never run. Block ids, sizes and file names are checked. The audit reads files and archives without running them. Every safety rule has a test.
+- **Tested on Linux, Windows and macOS** by GitHub Actions.
+- **Easy to join.** Small first issues, and a ten-minute path to a first contribution: see [CONTRIBUTING](CONTRIBUTING.md).
 
 > **Status: alpha (0.1.0).** The code has a full unit-test suite and passes it on Python 3.9 to 3.13. The packs it writes have **not been run inside the game yet**. [What is verified, and what is not](docs/COMPATIBILITY.md).
 >
@@ -45,6 +55,16 @@ blockrap compile cottage.json -o out --target java --zip
 4. Run `/function blockrap:cottage`.
 
 For Bedrock use `--target bedrock --zip`, open the `.mcpack` file, turn the pack on for your world, and run `/function blockrap/cottage`. The build appears relative to where you stand: x grows east, y grows up, z grows south.
+
+The pack is plain text. Open `out/cottage_datapack/data/blockrap/function/cottage.mcfunction` and you can read the commands that the game runs. After two comment lines, it starts like this:
+
+```text blockrap-output cottage
+fill ~ ~ ~ ~8 ~ ~6 minecraft:oak_planks
+setblock ~4 ~ ~3 minecraft:glowstone
+fill ~1 ~1 ~1 ~7 ~4 ~5 minecraft:air
+```
+
+A `~` means "relative to where you stand". Besides this file, the pack holds only a short `README.txt` and a `pack.mcmeta`.
 
 ## A blueprint
 
