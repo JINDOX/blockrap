@@ -5,19 +5,19 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "blockrap"
 version = "0.1.0"
-description = "Describe a Minecraft build in plain JSON, compile it to a Java datapack or a Bedrock pack, and audit AI skills before you install them."
+description = "Minecraft skills for Claude and other AI agents, with a dependency-free Python toolkit that compiles JSON blueprints into Java datapacks and Bedrock packs."
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "MIT" }
 authors = [{ name = "jindox" }]
-keywords = ["minecraft", "datapack", "bedrock", "claude", "skills", "security", "agent-skills"]
+keywords = ["minecraft", "claude", "claude-code", "agent-skills", "ai-agents", "datapack", "bedrock", "mcfunction", "rcon", "blueprint", "code-generation"]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Intended Audience :: Developers",
   "License :: OSI Approved :: MIT License",
   "Programming Language :: Python :: 3",
   "Topic :: Games/Entertainment",
-  "Topic :: Security",
+  "Topic :: Software Development :: Code Generators",
 ]
 dependencies = []
 

@@ -42,11 +42,12 @@ Before you open a pull request, all three checks must pass. Keep your code worki
 | Folder | What is in it |
 |---|---|
 | `blockrap/` | The package: `blueprint` (checks the JSON), `geometry` (shapes), `emit` (commands), `packs` (datapack and behavior pack), `rcon` (live build), `cli`, and `audit/` (the scanner) |
-| `skills/` | Skills for AI assistants |
+| `skills/` | Twelve skills for AI assistants. Start with `blockrap`, the front door that routes a request to the right skill |
+| `.claude-plugin/` | The plugin and marketplace files that let Claude Code install the skills |
 | `examples/` | Three blueprints, and `community/` with blueprints from other people |
 | `tests/` | Unit tests, including tests that check the documentation |
 | `tools/` | `check_skills.py` (skill structure) and `similarity.py` (copied-text finder) |
-| `docs/` | Plan, audit notes, provenance, compatibility, in-game verification log, translation guide, privacy and legal pages |
+| `docs/` | Plan, roadmap, audit notes, provenance, compatibility, in-game verification log, translation guide, privacy and legal pages |
 
 ## Adding a blueprint operation
 
@@ -57,7 +58,9 @@ Before you open a pull request, all three checks must pass. Keep your code worki
 
 ## Adding a skill
 
-Make a folder in `skills/` named like the skill, with a `SKILL.md` that starts with a frontmatter block holding `name` (the same as the folder) and `description` (what it does and when to use it, at most 1,024 characters, no angle brackets). Keep `SKILL.md` under 500 lines and put long material in `references/`. Then run `python3 tools/check_skills.py`. A skill must do what its description says and nothing else, and must not ask for or store secrets.
+Make a folder in `skills/` named like the skill, with a `SKILL.md` that starts with a frontmatter block holding `name` (the same as the folder) and `description` (what it does and when to use it, at most 1,024 characters, no angle brackets). Keep `SKILL.md` under 500 lines and put long material in `references/`. A skill must do what its description says and nothing else, and must not ask for or store secrets.
+
+Then register it, so that the suite stays one product and not a pile of folders: add a row to the routing table of the `blockrap` skill, to the catalog in `skills/README.md`, and to the skills tables in `README.md` and `README.ar.md`. The tests in `tests/test_suite.py` fail until all of them agree. Run `python3 tools/check_skills.py` and the full test suite before you open the pull request. The full guide is [the extension guide](skills/blockrap/references/extending.md), and ideas for new skills are in the [roadmap](docs/ROADMAP.md).
 
 ## Writing documentation
 

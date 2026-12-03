@@ -1,0 +1,17 @@
+{
+  "name": "blockrap",
+  "description": "Skills that teach Claude to build in Minecraft. One plugin today, more areas later.",
+  "owner": {
+    "name": "jindox",
+    "url": "https://github.com/jindox"
+  },
+  "plugins": [
+    {
+      "name": "blockrap",
+      "source": "./",
+      "description": "Twelve skills for Minecraft: design and build with JSON blueprints, Java datapacks and Bedrock packs, live building on your own server, Bedrock add-ons, worlds and command blocks, and a safety check for third-party skills.",
+      "category": "games",
+      "tags": ["minecraft", "datapack", "bedrock", "java", "building", "agent-skills"]
+    }
+  ]
+}

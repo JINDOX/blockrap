@@ -1,0 +1,22 @@
+{
+  "name": "blockrap",
+  "displayName": "Blockrap",
+  "description": "Skills that teach Claude to design, build, convert and check Minecraft builds: JSON blueprints compiled to Java datapacks and Bedrock packs, live building on your own server, and Bedrock add-on and world tools.",
+  "author": {
+    "name": "jindox",
+    "url": "https://github.com/jindox"
+  },
+  "homepage": "https://github.com/jindox/blockrap",
+  "repository": "https://github.com/jindox/blockrap",
+  "license": "MIT",
+  "keywords": [
+    "minecraft",
+    "minecraft-java",
+    "minecraft-bedrock",
+    "datapack",
+    "mcfunction",
+    "mcaddon",
+    "agent-skills",
+    "building"
+  ]
+}

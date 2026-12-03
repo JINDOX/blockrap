@@ -1,18 +1,19 @@
 # Blockrap
 
-> **Blueprint in, build out.** Describe a build in a small JSON file and compile it into a Minecraft **Java datapack** or a **Bedrock behavior pack**. The same toolkit **audits AI skills and zip files** for secrets, prompt injection and privacy leaks, without running them. Pure Python, no dependencies, MIT licence.
+> **Skills that teach Claude to build in Minecraft.** Twelve skills for Claude Code and for any agent that reads `SKILL.md` files: design a build, compile it into a Java datapack or a Bedrock pack, place it live on your own server, and fix, merge or convert Bedrock add-ons and worlds. A small Python toolkit with no dependencies does the exact work, so builds are checked and repeatable instead of improvised. MIT licence.
 
 [![CI](https://github.com/jindox/blockrap/actions/workflows/ci.yml/badge.svg)](https://github.com/jindox/blockrap/actions/workflows/ci.yml)
 
 **Why you might like it**
 
-- **No dependencies.** Python's standard library only. Python 3.9 to 3.13.
-- **Plain output you can read.** A pack is a text file of `fill` and `setblock` commands (see the quick start below). No binary files and no hidden steps.
-- **Safe by design.** A blueprint is data and is never run. Block ids, sizes and file names are checked. The audit reads files and archives without running them. Every safety rule has a test.
-- **Tested on Linux, Windows and macOS** by GitHub Actions.
-- **Easy to join.** Small first issues, and a ten-minute path to a first contribution: see [CONTRIBUTING](CONTRIBUTING.md).
+- **One front door.** The `blockrap` skill asks the questions that matter (edition, version, what exists), picks the right specialised skill, and keeps the same workflow everywhere: design, build, check, hand over, back up.
+- **Checked, not improvised.** A build starts as a small JSON blueprint that code validates and compiles into plain `fill` and `setblock` commands that you can read. No typos in hundreds of hand-typed commands, and no block names from the wrong edition.
+- **Both editions.** Java datapacks and Bedrock behavior packs from one blueprint, plus skills for Bedrock add-ons, worlds and command blocks.
+- **Safe by design.** A blueprint is data and never runs. Live building is localhost-only, with a dry run first. A skill-audit skill checks third-party skills before you install them.
+- **Plain Python.** Standard library only, Python 3.9 to 3.13, tested on Linux, Windows and macOS by GitHub Actions.
+- **Easy to join.** Small first issues and a ten-minute path to a first contribution: see [CONTRIBUTING](CONTRIBUTING.md).
 
-> **Status: alpha (0.1.0).** The code has a full unit-test suite and passes it on Python 3.9 to 3.13. The packs it writes have **not been run inside the game yet**. [What is verified, and what is not](docs/COMPATIBILITY.md).
+> **Status: alpha (0.1.0).** The toolkit has a full unit-test suite and passes it on Python 3.9 to 3.13. The packs it writes have **not been run inside the game yet**, and the skills have been checked for structure but not tested on a wide range of real requests. [What is verified, and what is not](docs/COMPATIBILITY.md).
 >
 > **Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.** See [LEGAL](docs/LEGAL.md).
 >
@@ -20,18 +21,63 @@
 
 Read this in Arabic: [README.ar.md](README.ar.md).
 
-## What is in the box
+## Install the skills
+
+**As a Claude Code plugin** (all twelve skills at once):
+
+```bash
+claude plugin marketplace add jindox/blockrap
+claude plugin install blockrap@blockrap
+```
+
+Inside a session the same steps are `/plugin marketplace add jindox/blockrap` and `/plugin install blockrap@blockrap`. The skills then appear as `blockrap:blockrap`, `blockrap:blockrap-build` and so on. Read a skill before you install it, the same as any other program.
+
+**By hand.** Copy the folders you want from [skills/](skills/README.md) into `~/.claude/skills/` (every project) or `.claude/skills/` (one project). Any other agent that reads `SKILL.md` folders can use them too, and `python3 scripts/package_skills.py` makes one `.skill` zip per skill.
+
+The build skills call the `blockrap` command. It needs no installation: the front-door skill explains how Claude runs it from a clone, and the section "The toolkit behind the skills" below shows how to install it.
+
+## What you can ask Claude
+
+Once the skills are installed, plain requests are enough. For example:
+
+| You say | What happens |
+|---|---|
+| "Build me a small stone watchtower for my Java world." | The front door routes to design and build. You get a datapack and the command that runs it. |
+| "Put it in my world at 100 64 -200, but show me first." | `blockrap-control` makes a dry run, asks you to back up, then sends the build over RCON on your own computer. |
+| "Make a big castle from this picture for my Bedrock world." | `mc-master-builder` builds a checked `.mcaddon` with a preview image. |
+| "My Bedrock world lags: it has hundreds of command blocks." | `bedrock-commandblocks-to-functions` sorts them and converts the continuous ones into functions. |
+| "Is this skill safe to install?" | `skill-audit` scans it without running anything. |
+
+## The twelve skills
+
+| Skill | Use it to | Edition |
+|---|---|---|
+| [blockrap](skills/blockrap/SKILL.md) | Start here: route a request to the right skill, with one shared workflow and safety rules | Both |
+| [blockrap-design](skills/blockrap-design/SKILL.md) | Make a build look good, not only valid: proportions, palettes and ready-made step patterns | Both |
+| [blockrap-build](skills/blockrap-build/SKILL.md) | Turn a build idea into a JSON blueprint, check it, and compile a Java datapack or a Bedrock behavior pack | Both |
+| [blockrap-control](skills/blockrap-control/SKILL.md) | Build live in your own Java world over RCON, on localhost only, with a dry run first | Java |
+| [mc-master-builder](skills/mc-master-builder/SKILL.md) | Build a large or picture-driven structure as a checked `.mcaddon` | Bedrock |
+| [minecraft-bedrock-addon](skills/minecraft-bedrock-addon/SKILL.md) | Build a Bedrock add-on from an idea, or fix one that does not work | Bedrock |
+| [bedrock-addon-merge-fps](skills/bedrock-addon-merge-fps/SKILL.md) | Merge several add-ons into one and study FPS and TPS tricks | Bedrock |
+| [bedrock-commandblocks-to-functions](skills/bedrock-commandblocks-to-functions/SKILL.md) | Turn command blocks into `.mcfunction` files with a time-sliced scheduler | Bedrock |
+| [bedrock-organized-city-generator](skills/bedrock-organized-city-generator/SKILL.md) | Plan and generate a large, organised city directly into Bedrock chunk data | Bedrock |
+| [bedrock-world-leveldb](skills/bedrock-world-leveldb/SKILL.md) | Read, check and edit a Bedrock world file offline in pure Python | Bedrock |
+| [java-structures-to-bedrock](skills/java-structures-to-bedrock/SKILL.md) | Import Java build files (`.litematic`, `.bp`) into a Bedrock world | Java to Bedrock |
+| [skill-audit](skills/skill-audit/SKILL.md) | Check a skill, plugin or zip for safety and privacy problems before you install or publish it | Any |
+
+Five were written for this project and seven are earlier work of the maintainer, kept here. [PROVENANCE](docs/PROVENANCE.md) says what came from where. Ideas for the next skills are in the [roadmap](docs/ROADMAP.md), and you can ask for one there.
+
+## The toolkit behind the skills
+
+The build skills use one small command, `blockrap`. It is made of three parts, and there are no dependencies: you need Python 3.9 or newer.
 
 | Part | What it does | Command |
 |---|---|---|
 | Blueprint compiler | Checks a JSON blueprint and writes a datapack (Java) or behavior pack (Bedrock) | `blockrap validate`, `stats`, `compile` |
 | Live build | Sends the build to your own Java server through RCON, on localhost only | `blockrap send` |
 | Skill audit | Scans skills, plugins and zip files without running them | `blockrap audit` |
-| Skills for AI assistants | Eleven skills that teach an assistant to use all of the above | [skills/](skills/README.md) |
 
-There are no dependencies. You need Python 3.9 or newer.
-
-## Install
+### Install the command
 
 ```bash
 git clone https://github.com/jindox/blockrap
@@ -41,7 +87,7 @@ python3 -m pip install .
 
 You can also run it without installing: `python3 -m blockrap --help` from the project folder.
 
-## Quick start
+### Quick start
 
 ```bash
 blockrap example cottage > cottage.json
@@ -66,7 +112,7 @@ fill ~1 ~1 ~1 ~7 ~4 ~5 minecraft:air
 
 A `~` means "relative to where you stand". Besides this file, the pack holds only a short `README.txt` and a `pack.mcmeta`.
 
-## A blueprint
+### A blueprint
 
 A blueprint is plain data. Nothing in it is ever run. This one is a tiny hut:
 
@@ -86,7 +132,7 @@ A blueprint is plain data. Nothing in it is ever run. This one is a tiny hut:
 
 The steps are `fill`, `box`, `set`, `clear`, `cylinder`, `sphere`, `pyramid` and `repeat`. If something is wrong, `blockrap validate` lists every problem at once with a path such as `$.steps[2].to`. The full format is in the [blueprint reference](skills/blockrap-build/references/blueprint-format.md), and [`examples/`](examples/README.md) has three complete builds.
 
-## Build live on your own server (Java only)
+### Build live on your own server (Java only)
 
 ```bash
 blockrap send cottage.json --origin 100 64 -200
@@ -100,7 +146,7 @@ This is a **dry run**: it prints what it would do and sends nothing. Add `--yes`
 
 Setup steps and the full safety model are in [`skills/blockrap-control`](skills/blockrap-control/SKILL.md). Bedrock servers have no RCON, so use the pack route there.
 
-## Check a skill before you install it
+### Check a skill before you install it
 
 ```bash
 blockrap audit path/to/skill-or-zip --min-severity medium
@@ -108,7 +154,7 @@ blockrap audit path/to/skill-or-zip --min-severity medium
 
 The audit reads files and archives **without running or extracting them**. It looks for secrets, pipe-to-shell installs, hidden Unicode, prompt-injection phrases, risky GitHub workflow settings, personal data such as home paths, and words you list yourself (for example your real name). A clean report is **not** proof that something is safe: it finds patterns, and you still have to read what you install. How it was used on this project: [docs/AUDIT.md](docs/AUDIT.md).
 
-## Safety by design
+## Safe by design
 
 | Risk | What Blockrap does |
 |---|---|
@@ -123,12 +169,13 @@ Every row has tests. Details: [SECURITY.md](SECURITY.md).
 ## Project layout
 
 ```text
-blockrap/        the Python package (blueprint, geometry, emit, packs, rcon, cli, audit/)
-skills/          eleven skills for AI assistants
+skills/          twelve skills for AI assistants (start with skills/blockrap)
+.claude-plugin/  plugin and marketplace files, so Claude Code can install the skills
+blockrap/        the Python toolkit (blueprint, geometry, emit, packs, rcon, cli, audit/)
 examples/        three blueprints, and community/ for builds shared by other people
 tests/           unit tests
 tools/           developer checks (skill structure, copied-text finder)
-docs/            plan, audit notes, provenance, compatibility, privacy, legal
+docs/            roadmap, audit notes, provenance, compatibility, privacy, legal
 ```
 
 ## Develop

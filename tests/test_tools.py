@@ -233,7 +233,7 @@ class RealRepositoryTests(unittest.TestCase):
         names = sorted(p.name for p in (ROOT / "skills").iterdir() if p.is_dir())
         self.assertEqual(names, [
             "bedrock-addon-merge-fps", "bedrock-commandblocks-to-functions", "bedrock-organized-city-generator",
-            "bedrock-world-leveldb", "blockrap-build", "blockrap-control", "blockrap-design",
+            "bedrock-world-leveldb", "blockrap", "blockrap-build", "blockrap-control", "blockrap-design",
             "java-structures-to-bedrock", "mc-master-builder", "minecraft-bedrock-addon", "skill-audit"])
 
 
