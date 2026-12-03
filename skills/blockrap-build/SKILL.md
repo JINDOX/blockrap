@@ -1,5 +1,6 @@
 ---
 name: blockrap-build
+license: MIT
 description: Plan a Minecraft build as a small JSON blueprint and compile it into a Java datapack or a Bedrock behavior pack with the blockrap tool. Use this whenever the user wants Claude to design or generate a build for Minecraft (a house, tower, wall, dome, bridge, arena), asks for a datapack, a .mcfunction file, a .mcpack, "a function that builds X", or wants a repeatable build they can review instead of typing commands by hand. Also use it to fix, resize or re-style a build that was made with blockrap.
 ---
 
@@ -33,9 +34,9 @@ When no shell is available, write the blueprint, then give the user these exact 
 
 - Tell the player to **back up the world** before running any build.
 - Say plainly what has been checked: the tool's output is covered by unit tests for geometry and command syntax. Do not say it was tested in the game unless the player confirms it.
-- Blockrap only emits `fill` and `setblock`. If the user wants entities, redstone logic, signs, books, chests with loot or NBT data, say that blockrap does not do that and suggest the add-on route (`minecraft-bedrock-addon` skill) or a hand-written datapack.
+- Blockrap only emits `fill` and `setblock`. If the user wants entities, redstone logic, signs, books, chests with loot or NBT data, say that blockrap does not do that and suggest the add-on route (`blockrap-bedrock-addon` skill) or a hand-written datapack.
 - Keep personal data out of blueprint names, descriptions and file paths. They end up inside the pack.
-- Do not run `blockrap send` (live build over RCON) unless the user asked for a live build. That has its own rules in the `blockrap-control` skill.
+- Do not run `blockrap send` (live build over RCON) unless the user asked for a live build. That has its own rules in the `blockrap-live` skill.
 
 ## 3b. Sizing guide
 
@@ -48,6 +49,12 @@ Measured from the three bundled examples (`blockrap stats`):
 | `dome` (glass dome, radius 12) | 25 x 14 x 26 | 285 |
 
 Very large builds (tens of thousands of commands) are better compiled with `--spread N` (Java, absolute coordinates), so the server runs N commands per tick instead of freezing for a moment. See `references/troubleshooting.md`.
+
+## Hand-offs
+
+- **Before:** `blockrap-design` for the silhouette, palette and scale; `blockrap` for routing.
+- **Alongside:** `blockrap-bedrock-architect` is the other route for Bedrock builds that are large, detailed or made from a picture.
+- **After:** `blockrap-live` places the build in a running Java world; `blockrap-bedrock-addon` takes over when a Bedrock pack needs scripts, entities or UI beyond functions.
 
 ## Where to read next
 

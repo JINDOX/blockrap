@@ -35,7 +35,7 @@ These are **not** security problems, but we still welcome them as normal issues:
 - **No shell and no web requests.** The package does not start processes. Its only network code is the RCON client, and it talks to your own computer (`127.0.0.1`) unless you pass `--allow-remote`.
 - **Passwords stay out of sight.** The RCON password comes from an environment variable or a hidden prompt, never from the command line, and it is never printed.
 - **Archives are never extracted by the scanner.** They are read in memory, and traversal paths, symbolic links and zip bombs are refused.
-- **Every one of these has tests.** The list is in [`skills/blockrap-control/references/safety-model.md`](skills/blockrap-control/references/safety-model.md).
+- **Every one of these has tests.** The list is in [`skills/blockrap-live/references/safety-model.md`](skills/blockrap-live/references/safety-model.md).
 - **Careful automation.** The GitHub workflow uses a read-only token and actions pinned to full commit hashes. See [docs/PRIVACY-AND-ACCOUNT-SECURITY.md](docs/PRIVACY-AND-ACCOUNT-SECURITY.md).
 
 ## Using it safely

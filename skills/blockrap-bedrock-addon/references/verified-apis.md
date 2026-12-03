@@ -157,7 +157,7 @@ system.beforeEvents.startup.subscribe((init) => {
 
 ## Item icon chain (see pitfalls.md §2 for why each piece matters)
 
-```json
+```jsonc
 // BP: items/your_item.item.json
 {
   "format_version": "1.20.80",
@@ -172,7 +172,7 @@ system.beforeEvents.startup.subscribe((init) => {
   }
 }
 ```
-```json
+```jsonc
 // RP: textures/item_texture.json
 {
   "resource_pack_name": "your_pack",
@@ -186,7 +186,7 @@ system.beforeEvents.startup.subscribe((init) => {
 
 ## Custom HUD panel (see pitfalls.md §3 for the anchor/alpha traps)
 
-```json
+```jsonc
 // RP: ui/hud_screen.json - action-bar channel version (keeps /title free)
 {
   "namespace": "hud",

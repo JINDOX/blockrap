@@ -8,19 +8,21 @@ A skill does one job for one kind of request. Add a new skill when the request, 
 
 ## 2. Write it
 
-1. Make a new folder named `NAME` inside the `skills` folder. `NAME` uses lowercase letters, digits and single hyphens, and it equals the `name` in the frontmatter.
-2. Start `SKILL.md` with a frontmatter block that holds `name` and `description`. The description says what the skill does and when to use it, in the words a user would say, in at most 1,024 characters, without angle brackets. Models tend to under-use skills, so name the situations clearly.
+1. Make a new folder named `NAME` inside the `skills` folder. `NAME` is `blockrap-` followed by the type of the skill, in lowercase words joined by single hyphens (`blockrap-bedrock-world`: Bedrock Edition, world files). Every skill for Bedrock Edition starts with `blockrap-bedrock-`. `NAME` equals the `name` in the frontmatter.
+2. Start `SKILL.md` with a frontmatter block that holds `name`, `license: MIT` and `description`. The description says what the skill does and when to use it, in the words a user would say, in at most 1,024 characters, without angle brackets. Models tend to under-use skills, so name the situations clearly.
 3. Write the body in the imperative and explain why a rule matters. Put long material in `references/`, and deterministic work in `scripts/`.
 4. State what the skill never does, and what it checked and did not check. Say "not tested in the game" where that is true.
-5. Keep secrets and personal data out of every file, including examples and test data.
+5. End with a `## Hand-offs` section of three lines, **Before:**, **Alongside:** and **After:**, that name existing skills in backticks. Name `blockrap` (the front door) in it, so that a reader who landed here by accident can find the way back.
+6. Keep secrets and personal data out of every file, including examples and test data.
 
-## 3. Register it in three places
+## 3. Register it in four places
 
-The tests in `tests/test_suite.py` fail until all three agree:
+The tests in `tests/test_suite.py` fail until all four agree:
 
 1. The routing table in the main `SKILL.md` of the `blockrap` skill, with what the skill hands back.
 2. The catalog in `skills/README.md`.
 3. The skills tables in `README.md` and `README.ar.md`, and the count in their first paragraph.
+4. The `## Hand-offs` section of at least one existing skill, so that a request can reach the new skill from another one.
 
 ## 4. Check it
 

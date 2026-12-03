@@ -1,5 +1,6 @@
 ---
-name: blockrap-control
+name: blockrap-live
+license: MIT
 description: Let Claude build live in the user's own Minecraft Java Edition world through RCON with the blockrap send command - safely, on localhost, with a dry run first. Use when the user says "build it now in my world", "place it live", "control my server", asks how to set up RCON, or wants Claude to run blockrap against a local server. Covers setup, the safety rules for passwords and remote hosts, what Claude may and may not send, undo options, and the Bedrock alternative (Bedrock has no RCON, so use packs).
 ---
 
@@ -41,7 +42,13 @@ Blockrap does not record what was there before. The only true undo is the backup
 
 ## Bedrock
 
-Bedrock Edition servers have no RCON. Use the pack route instead: `blockrap compile --target bedrock --zip`, install the behavior pack, and run `/function`. See `skills/blockrap-build`. For editing an existing Bedrock world file offline, the `bedrock-world-leveldb` skill exists, with the same rule: back up first.
+Bedrock Edition servers have no RCON. Use the pack route instead: `blockrap compile --target bedrock --zip`, install the behavior pack, and run `/function`. See `skills/blockrap-build`. For editing an existing Bedrock world file offline, the `blockrap-bedrock-world` skill exists, with the same rule: back up first.
+
+## Hand-offs
+
+- **Before:** `blockrap-design`, then `blockrap-build`: the blueprint must be valid before anything is sent. `blockrap` for routing.
+- **Alongside:** nothing runs next to it. A live send is always the last step, after the dry run and the backup.
+- **After:** a Bedrock world has no RCON, so use `blockrap-build` with `--target bedrock` for a pack, or `blockrap-bedrock-world` to edit a copy of the world file.
 
 ## Related
 

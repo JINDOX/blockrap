@@ -67,7 +67,7 @@ Treat them as front/side/top/detail views: derive dimensions from the orthograph
 
 Never refuse or stall. In this order:
 
-1. **Look for the file/image first**: it may already be in the conversation, or on disk (`ls /mnt/user-data/uploads`).
+1. **Look for the file/image first**: it may already be in the conversation, or on disk in the folder where the user attached it.
 2. **Two-message trick**: ask the user to send the picture in a *separate normal message* (no skill selected) and then write
    "ابني هذا" / "build this" - the image stays in the conversation and the skill still triggers from your reply.
 3. **Text brief**: if the image still can't reach you, ask the user to paste a brief. They can get one by sending the image to
@@ -77,6 +77,14 @@ Never refuse or stall. In this order:
 > 1) الموضوع والطراز 2) النِّسَب (العرض:العمق:الارتفاع) 3) الكتل الرئيسية (الاسم، الشكل، الحجم النسبي، المكان، ترتيب الارتفاع)
 > 4) الأسقف (النوع واللون) 5) المواد والألوان لكل جزء 6) العناصر المتكررة (نوافذ/أقواس/أبراج) مع العدد 7) التناظر وزاوية التصوير
 > 8) المحيط (تضاريس/ماء/أشجار/طرق/جو) 9) تفاصيل خاصة (أعلام/فوانيس/تماثيل/خراب/توهّج) 10) الحجم المطلوب (صغير/متوسط/كبير/ضخم)
+
+   The same prompt in English, for users who write English:
+
+> Analyse this picture as a Minecraft (Bedrock) architect and give me a build brief with these fields only:
+> 1) subject and style 2) proportions (width:depth:height) 3) main masses (name, shape, relative size, position, height rank)
+> 4) roofs (type and colour) 5) materials and colours for each part 6) repeated elements (windows, arches, towers) with counts
+> 7) symmetry and camera angle 8) surroundings (terrain, water, trees, roads, mood) 9) special details (flags, lanterns, statues,
+> ruins, glow) 10) wanted size (small, medium, large, huge)
 
 4. **Build from the brief exactly like a reconstruction** (section C steps 2-7): convert proportions to blocks, choose the palette from
    the colours named, write the blueprint, build, verify. Without a reference picture, skip `render_compare` and instead

@@ -40,10 +40,6 @@ from blockrap.packs import BEDROCK_FILE_LIMIT, CHAIN_LIMIT, CHAIN_MARGIN, PackOp
 from tools import check_skills
 
 ROOT = Path(__file__).resolve().parent.parent
-OWNER_SKILLS = {
-    "bedrock-addon-merge-fps", "bedrock-commandblocks-to-functions", "bedrock-organized-city-generator",
-    "bedrock-world-leveldb", "java-structures-to-bedrock", "mc-master-builder", "minecraft-bedrock-addon",
-}
 SHELL_LANGS = {"bash", "sh", "shell", "console", "zsh"}
 PLACEHOLDER_PALETTE = {
     "wall": "minecraft:stone", "trim": "minecraft:oak_log", "roof": "minecraft:spruce_planks",
@@ -59,8 +55,6 @@ def doc_files() -> List[Path]:
     for p in sorted(ROOT.rglob("*.md")):
         parts = p.relative_to(ROOT).parts
         if "__pycache__" in parts or any(x.startswith(".") and x != ".github" for x in parts):
-            continue
-        if len(parts) > 1 and parts[0] == "skills" and parts[1] in OWNER_SKILLS:
             continue
         out.append(p)
     return out
@@ -380,7 +374,7 @@ class NumberTests(unittest.TestCase):
 
     def test_safety_model_numbers(self):
         from blockrap import rcon
-        text = (ROOT / "skills/blockrap-control/references/safety-model.md").read_text(encoding="utf-8")
+        text = (ROOT / "skills/blockrap-live/references/safety-model.md").read_text(encoding="utf-8")
         self.assertIn("{:,}".format(rcon.MAX_COMMAND_BYTES), text)
         self.assertIn("20,000", text)
         self.assertIn("{:,}".format(FILL_LIMIT), text)

@@ -87,22 +87,24 @@ def write_mcstructure(b, path, air="clear", version=BLOCK_VERSION, connect_state
 
 # ------------------------------------------------------------------------------------ pack
 def _manifest(pack_name, description, version, min_engine, seed):
+    # The uuid seeds are part of the pack ids. A pack that is built again from the same seed gets the same
+    # uuid, so the game replaces the old copy (with a higher version) instead of listing a second pack.
     return {
         "format_version": 2,
         "header": {
             "name": pack_name,
             "description": description,
-            "uuid": str(uuid.uuid5(uuid.NAMESPACE_URL, f"mc-master-builder/{seed}/header")),
+            "uuid": str(uuid.uuid5(uuid.NAMESPACE_URL, f"blockrap/{seed}/header")),
             "version": list(version),
             "min_engine_version": list(min_engine),
         },
         "modules": [{
             "type": "data",
             "description": "Structures",
-            "uuid": str(uuid.uuid5(uuid.NAMESPACE_URL, f"mc-master-builder/{seed}/data")),
+            "uuid": str(uuid.uuid5(uuid.NAMESPACE_URL, f"blockrap/{seed}/data")),
             "version": list(version),
         }],
-        "metadata": {"authors": ["mc-master-builder"]},
+        "metadata": {"authors": ["Blockrap"]},
     }
 
 

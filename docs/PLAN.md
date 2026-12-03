@@ -19,16 +19,19 @@ A skill repository for Claude. Today it teaches Claude to build in Minecraft, an
 | D7 | Publish early, edit while published, and take a backup before each stage. | The maintainer's priority is a working public project that improves in the open. |
 | D8 | The skills lead everywhere: the README starts with them, a front-door skill (`blockrap`) routes between them, and the repository installs as a Claude Code plugin. | The maintainer's correction: this is a skill repository for Claude, not a security tool. |
 | D9 | The plugin files carry no `version`. | Claude Code then uses the commit as the version, so users who update get every push. A version can be added when releases are tagged. |
-| D10 | The seven earlier skills are kept as they were written, apart from the edits listed in [PROVENANCE](PROVENANCE.md). | They are the maintainer's own work and they cover areas that the new skills do not. |
+| D10 | The skills are one suite: one structure for every `SKILL.md` (when to use it and when not, workflow, checks, rules, hand-offs), one front door, and one naming rule. | A request moves from skill to skill, so the skills have to fit together. A pile of separate files is not a suite. |
 | D11 | Skills that are not written yet are named in the [roadmap](ROADMAP.md), and the README does not claim them. | Honest scope: the suite covers less than the material that was reviewed. |
 | D12 | The macOS test jobs run Python 3.9 and 3.13 only. | GitHub's macOS machines are scarce, and jobs were cancelled while waiting for one. |
+| D13 | Every skill is named `blockrap` or `blockrap-` plus its type, and all Bedrock skills are `blockrap-bedrock-…`. | The name tells the type, and the skills sort together in every list. |
+| D14 | Every skill ends with a `## Hand-offs` section (before, alongside, after) and carries `license: MIT`. | The suite is one product: a request moves from skill to skill, and a skill copied alone still says what it needs and under which licence it is shared. |
+| D15 | The documentation tests cover every skill page. | A skill is only as trustworthy as the commands, paths and examples in it, so they are checked like the code. |
 
-Decisions D8 to D12 were taken on 2 December 2026.
+Decisions D8 to D12 were taken on 2 December 2026, and D13 to D15 on 3 December 2026.
 
 ## Done
 
 - The toolkit: blueprint format, geometry, command generation, Java and Bedrock packs, RCON client, audit scanner. Unit tests for all of it, and tests that check the documentation against the code.
-- Twelve skills: five written for this project and seven earlier ones. A front-door skill with workflows, a toolkit guide and an extension guide.
+- Eleven skills, with a front-door skill that has workflows, a toolkit guide and an extension guide, and hand-offs that link every skill to the others.
 - Plugin and marketplace files, checked with `claude plugin validate`.
 - English and Arabic README, with the real output of the tool shown and tested.
 - Tests on Linux, Windows and macOS in GitHub Actions, and a check that nothing was copied from the reviewed material.
@@ -47,4 +50,4 @@ python3 tools/check_skills.py
 blockrap audit . --exclude "tests/*"
 ```
 
-If the Claude Code command line is installed, `claude plugin validate .` checks the plugin files as well. A change to a skill also needs its row in the routing table of the `blockrap` skill, in `skills/README.md` and in the two READMEs: `tests/test_suite.py` checks that they agree.
+If the Claude Code command line is installed, `claude plugin validate .` checks the plugin files as well. A change to a skill also needs its row in the routing table of the `blockrap` skill, in `skills/README.md` and in the two READMEs, and a `## Hand-offs` section that names real skills: `tests/test_suite.py` checks that they agree.

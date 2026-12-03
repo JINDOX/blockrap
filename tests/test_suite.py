@@ -7,6 +7,8 @@ forget in one of the places that list the skills, so these tests check that the 
   * every skill folder is in the skills catalog and in both READMEs, and every listed skill exists,
   * the number of skills written in words or digits equals the number of folders,
   * every skill says when to use it, and no two skills describe themselves in the same words,
+  * every skill is named by one rule (`blockrap`, then its type), carries the licence, and ends with
+    hand-offs that name real skills, so that no skill stands alone,
   * the plugin and marketplace files are strict JSON, agree with each other and with the package
     metadata, and hold no personal data,
   * the install commands in the documents match those files,
@@ -50,6 +52,8 @@ PLUGIN_KEYS = {"name", "displayName", "version", "description", "author", "homep
                "keywords"}
 MARKETPLACE_KEYS = {"name", "description", "owner", "plugins"}
 MARKETPLACE_PLUGIN_KEYS = {"name", "source", "description", "version", "category", "tags"}
+HANDOFF_LABELS = ("Before", "Alongside", "After")
+NAME_RULE = re.compile(r"^blockrap(-[a-z0-9]+)*$")
 
 
 def read(rel: str) -> str:
@@ -175,6 +179,47 @@ def descriptions() -> Dict[str, str]:
     return out
 
 
+def catalog_last_cells(text: str, prefix: str) -> Dict[str, str]:
+    """Folder -> text of the last cell, for each catalog row (edition in the README, origin in skills/README)."""
+    pattern = re.compile(r"^\|\s*\[([^\]]+)\]\(%s([a-z0-9-]+)/SKILL\.md\)" % re.escape(prefix))
+    cells: Dict[str, str] = {}
+    for line in text.splitlines():
+        m = pattern.match(line)
+        if m:
+            cells[m.group(2)] = line.strip().strip("|").split("|")[-1].strip()
+    return cells
+
+
+def handoff_text(skill_text: str) -> str:
+    return section(skill_text, "Hand-offs")
+
+
+def skill_references(text: str) -> List[str]:
+    """Skill names written alone in backticks: the hub, or any `blockrap-...` name."""
+    return sorted(set(re.findall(r"`(blockrap(?:-[a-z0-9]+)*)`", text)))
+
+
+def missing_handoff_labels(text: str) -> List[str]:
+    return [label for label in HANDOFF_LABELS if "**%s:**" % label not in text]
+
+
+def name_problems(names: Iterable[str]) -> List[str]:
+    """Names that break the rule: `blockrap`, or `blockrap-` and lowercase words, at most 64 characters."""
+    return [n for n in names if not NAME_RULE.match(n) or len(n) > 64]
+
+
+def edition_problems(editions: Dict[str, str]) -> List[str]:
+    """A skill is for Bedrock exactly when its name says `blockrap-bedrock-`."""
+    problems = []
+    for name, edition in editions.items():
+        named = name.startswith("blockrap-bedrock-")
+        if named and "Bedrock" not in edition:
+            problems.append("%s says Bedrock in its name but the catalog says %r" % (name, edition))
+        if not named and edition.strip() == "Bedrock":
+            problems.append("%s is listed for Bedrock only but its name does not say so" % name)
+    return problems
+
+
 class HelperTests(unittest.TestCase):
     """Every helper must catch the mistake it exists for."""
 
@@ -202,10 +247,10 @@ class HelperTests(unittest.TestCase):
             "## 2. Route the request", "",
             "| The user wants | Load | You hand back |", "|---|---|---|",
             "| a tower | `blockrap-design`, then `blockrap-build` | a pack |",
-            "| a world edit | `bedrock-world-leveldb` | a copy |",
+            "| a world edit | `blockrap-bedrock-world` | a copy |",
             "## 3. Later", "| x | `also-ignored` | z |",
         ])
-        self.assertEqual(routing_targets(hub), ["blockrap-design", "blockrap-build", "bedrock-world-leveldb"])
+        self.assertEqual(routing_targets(hub), ["blockrap-design", "blockrap-build", "blockrap-bedrock-world"])
         self.assertEqual(routing_targets("no table here"), [])
 
     def test_counts_are_found_as_words_and_digits(self):
@@ -230,6 +275,30 @@ class HelperTests(unittest.TestCase):
         self.assertEqual(headings(text), ["A", "B"])
         self.assertEqual(first_quote("no quote"), "")
 
+    def test_catalog_cells_are_read_from_the_last_column(self):
+        text = "| [a](skills/a/SKILL.md) | does a | Both |\n| [b](skills/b/SKILL.md) | does b | Java | Mine |\nprose [c](skills/c/SKILL.md)"
+        self.assertEqual(catalog_last_cells(text, "skills/"), {"a": "Both", "b": "Mine"})
+        self.assertEqual(catalog_last_cells(text, ""), {})
+
+    def test_hand_off_helpers(self):
+        text = "- **Before:** `blockrap-design`\n- **After:** `blockrap-build`, `blockrap`; run it with `--target bedrock`"
+        self.assertEqual(skill_references(text), ["blockrap", "blockrap-build", "blockrap-design"])
+        self.assertEqual(skill_references("`skills/blockrap-build` and `blockrap build`"), [])
+        self.assertEqual(missing_handoff_labels(text), ["Alongside"])
+        self.assertEqual(handoff_text("## A\nx\n## Hand-offs\ny\n## B\nz"), "y")
+        self.assertEqual(handoff_text("## A\nx"), "")
+
+    def test_name_rule_helper(self):
+        self.assertEqual(name_problems(["blockrap", "blockrap-build", "blockrap-bedrock-world"]), [])
+        bad = ["builder", "blockrapx", "blockrap-", "Blockrap-Build", "blockrap--x", "other-blockrap", "blockrap-" + "a" * 60]
+        self.assertEqual(name_problems(bad), bad)
+
+    def test_edition_helper(self):
+        fine = {"blockrap-bedrock-world": "Bedrock", "blockrap-bedrock-import": "Java to Bedrock", "blockrap-build": "Both"}
+        self.assertEqual(edition_problems(fine), [])
+        self.assertEqual(len(edition_problems({"blockrap-bedrock-world": "Java"})), 1)
+        self.assertEqual(len(edition_problems({"blockrap-world": "Bedrock"})), 1)
+
     def test_package_metadata_is_read_without_a_toml_library(self):
         text = '[build-system]\nx = 1\n\n[project]\nname = "n"\ndescription = "d e"\nkeywords = ["a", "b"]\n' \
                'classifiers = [\n  "C :: One",\n  "C :: Two",\n]\n\n[tool.x]\nname = "other"\n'
@@ -242,7 +311,7 @@ class HelperTests(unittest.TestCase):
 
 
 class HubTests(unittest.TestCase):
-    """The front-door skill is what makes twelve folders one product."""
+    """The front-door skill is what makes the skill folders one product."""
 
     def setUp(self) -> None:
         self.names = skill_names()
@@ -337,6 +406,59 @@ class CountTests(unittest.TestCase):
         counted += [int(n) for n in re.findall(r"^## المهارات الـ(\d+)", text, flags=re.MULTILINE)]
         self.assertTrue(counted)
         self.assertEqual([n for n in counted if n != total], [])
+
+
+class LinkTests(unittest.TestCase):
+    """The skills are one suite: named by one rule, licensed alike, and linked to each other."""
+
+    def setUp(self) -> None:
+        self.names = skill_names()
+        self.texts = {n: read("skills/%s/SKILL.md" % n) for n in self.names}
+
+    def test_every_name_follows_the_naming_rule(self):
+        self.assertEqual(name_problems(self.names), [])
+
+    def test_the_hub_explains_the_naming_rule(self):
+        self.assertIn("How the names work", self.texts[HUB])
+        self.assertIn("`blockrap-bedrock-*`", self.texts[HUB])
+
+    def test_bedrock_in_the_name_matches_bedrock_in_the_catalog(self):
+        editions = catalog_last_cells(read("README.md"), "skills/")
+        self.assertEqual(sorted(editions), self.names)
+        self.assertEqual(edition_problems(editions), [])
+
+    def test_every_skill_carries_the_licence(self):
+        for name, text in self.texts.items():
+            with self.subTest(name):
+                meta, _ = check_skills.parse_frontmatter(text)
+                self.assertEqual(meta.get("license"), "MIT")
+
+    def test_every_skill_has_hand_offs_with_the_three_labels(self):
+        for name, text in self.texts.items():
+            with self.subTest(name):
+                part = handoff_text(text)
+                self.assertTrue(part, "no Hand-offs section")
+                self.assertEqual(missing_handoff_labels(part), [])
+
+    def test_hand_offs_name_only_real_skills(self):
+        for name, text in self.texts.items():
+            named = skill_references(handoff_text(text))
+            with self.subTest(name):
+                self.assertTrue(named, "names no skill")
+                self.assertEqual(sorted(set(named) - set(self.names)), [], "names a skill that does not exist")
+                self.assertNotIn(name, named, "a skill cannot hand over to itself")
+
+    def test_every_skill_points_back_to_the_hub(self):
+        for name, text in self.texts.items():
+            if name != HUB:
+                with self.subTest(name):
+                    self.assertIn(HUB, skill_references(handoff_text(text)))
+
+    def test_no_skill_is_left_out_of_the_hand_offs(self):
+        linked = set()
+        for name, text in self.texts.items():
+            linked |= set(skill_references(handoff_text(text))) - {name}
+        self.assertEqual(sorted(set(self.names) - {HUB} - linked), [], "skills that no other skill hands over to")
 
 
 class ManifestTests(unittest.TestCase):

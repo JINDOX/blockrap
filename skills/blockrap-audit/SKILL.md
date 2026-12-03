@@ -1,5 +1,6 @@
 ---
-name: skill-audit
+name: blockrap-audit
+license: MIT
 description: Audit an AI agent skill, plugin, MCP configuration, datapack or zip file for safety and privacy problems before installing, sharing or publishing it, using the blockrap audit tool (a static scan - nothing is run). Use when the user shares a skill, zip, repository or folder and asks "is this safe", before installing third-party skills or plugins, before publishing their own project to catch secrets, personal data and private paths, or when reviewing a pull request that adds scripts, hooks or skill files.
 ---
 
@@ -50,6 +51,12 @@ Scope: files scanned, archives opened. Method: blockrap audit VERSION plus manua
 Overall: install / install after changes / do not install. One paragraph of reasoning.
 Limits: static scan only; nothing was executed.
 ```
+
+## Hand-offs
+
+- **Before:** `blockrap` for routing, when the user only asks "is this safe?".
+- **Alongside:** every other skill in the suite. Run the audit on a pack, skill or zip before it is installed, shared or published, whoever wrote it.
+- **After:** `blockrap-bedrock-addon` or `blockrap-build` to fix what the report found, then audit again.
 
 ## Related
 

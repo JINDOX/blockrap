@@ -1,5 +1,6 @@
 ---
 name: blockrap
+license: MIT
 description: Start here for anything Minecraft that Claude should build, convert, fix or check - houses, towers, domes and cities, Java datapacks, Bedrock packs and add-ons (.mcpack, .mcaddon), command blocks, world files, imported .litematic builds, live building on the player's own server. Routes the request to the right Blockrap skill, sets the shared workflow (edition and version first, design, build, check, hand over, back up) and the safety rules. Use it when the request is broad or unclear ("build me something in Minecraft", "improve my world"), when several skills are needed, or when the user asks what these skills can do.
 ---
 
@@ -26,22 +27,23 @@ Load a skill with the Skill tool (in the plugin its name starts with `blockrap:`
 |---|---|---|
 | A house, tower, wall, dome, bridge or arena that they can repeat and change | `blockrap-design`, then `blockrap-build` | A pack (`.zip`) and the command that runs it |
 | An existing blueprint to look better, or a review before building | `blockrap-design` | A revised blueprint |
-| The build placed in their own Java world right now | `blockrap-build`, then `blockrap-control` | A dry run, then the live send after a backup |
-| A large or detailed Bedrock build, or one made from a picture (castle, village, pixel art) | `mc-master-builder` | A checked `.mcaddon` and a preview image |
-| A new Bedrock add-on, or one to fix or extend | `minecraft-bedrock-addon` | The add-on, with the known pitfalls checked |
-| Several add-ons merged into one, FPS or TPS trouble, scripts broken by an update | `bedrock-addon-merge-fps` | One merged add-on |
-| A laggy world full of command blocks | `bedrock-commandblocks-to-functions` | `.mcfunction` files with a scheduler |
-| A very large, organised city or multi-building scene in Bedrock | `bedrock-organized-city-generator` | A world change with its checks |
-| To read, clean or edit a Bedrock world file (`.mcworld`, LevelDB) | `bedrock-world-leveldb` | An edited copy and a structural check |
-| Java build files (`.litematic`, `.bp`) brought into Bedrock | `java-structures-to-bedrock` | The placed structures and a loss report |
-| To know whether a skill, zip or their own project is safe to install or publish | `skill-audit` | An audit report |
+| The build placed in their own Java world right now | `blockrap-build`, then `blockrap-live` | A dry run, then the live send after a backup |
+| A large or detailed Bedrock build, or one made from a picture (castle, village, pixel art) | `blockrap-bedrock-architect` | A checked `.mcaddon` and a preview image |
+| A new Bedrock add-on, or one to fix or extend; several add-ons merged into one; FPS or TPS trouble; scripts broken by an update | `blockrap-bedrock-addon` | The add-on, or one merged add-on, with the known pitfalls checked |
+| A laggy world full of command blocks | `blockrap-bedrock-commandblocks` | `.mcfunction` files with a scheduler |
+| A very large, organised city or multi-building scene in Bedrock | `blockrap-bedrock-city` | A world change with its checks |
+| To read, clean or edit a Bedrock world file (`.mcworld`, LevelDB) | `blockrap-bedrock-world` | An edited copy and a structural check |
+| Java build files (`.litematic`, `.bp`) brought into Bedrock | `blockrap-bedrock-import` | The placed structures and a loss report |
+| To know whether a skill, zip or their own project is safe to install or publish | `blockrap-audit` | An audit report |
 
 Two rules of thumb for the first rows:
 
-- **Java** builds go through `blockrap-build`. `mc-master-builder` is Bedrock only.
-- **Bedrock** builds the player wants to read and tweak as small JSON go through `blockrap-build`. Large, detailed or picture-driven builds go to `mc-master-builder`, which needs Python with numpy and Pillow.
+- **Java** builds go through `blockrap-build`. `blockrap-bedrock-architect` is Bedrock only.
+- **Bedrock** builds the player wants to read and tweak as small JSON go through `blockrap-build`. Large, detailed or picture-driven builds go to `blockrap-bedrock-architect`, which needs Python with numpy and Pillow.
 
 More than one row can apply. Say which route you chose and why, in one sentence, before you start.
+
+**How the names work.** Every skill is `blockrap` or starts with `blockrap-`, and the next word is its type. `blockrap-design`, `blockrap-build` and `blockrap-live` are the everyday route for new builds. Every `blockrap-bedrock-*` skill is for Bedrock Edition (architect, city, addon, commandblocks, world, import). `blockrap-audit` checks other people's skills before they are installed.
 
 ## 3. What is not covered yet
 
@@ -77,10 +79,16 @@ Write generated files into the user's working folder, never into the installed s
 - **Back up first.** Any change to a world, a server or a pack folder starts with a copy. If the user has no backup, stop and ask.
 - **Own worlds only.** Touch only worlds and servers that the user owns or administers.
 - **Secrets stay out of the chat.** Never ask for, print or store passwords, tokens or server addresses. If the user pastes one, say so kindly and tell them to change it.
-- **Read before you run.** A third-party skill, script or zip runs with the user's permissions. Audit it with `skill-audit` first.
+- **Read before you run.** A third-party skill, script or zip runs with the user's permissions. Audit it with `blockrap-audit` first.
 - **No personal data in what you build.** Pack names, descriptions and file paths end up in the player's world and may be shared.
 - **Be exact about what was checked.** Say "checked by tests, not run in the game" unless the player reports a result.
 - **Stay unofficial.** Blockrap is not made by or connected to Mojang or Microsoft. Do not use their logos or names as a brand for what you build.
+
+## Hand-offs
+
+- **Before:** nothing. This is the first skill to load when a request is broad or unclear.
+- **Alongside:** `blockrap-audit` whenever the user brings a skill, pack or zip that someone else wrote.
+- **After:** the skill that the table in section 2 names. When it finishes and a second skill is needed, come back to the table (`references/workflows.md` has the chains).
 
 ## Reading list
 

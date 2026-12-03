@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""TEMPLATE - copy to /home/claude/work/<name>.py, edit `build()`, run it.
+"""TEMPLATE - copy it to your working folder as <name>.py, edit `build()`, run it.
 
-    python3 /home/claude/work/<name>.py            # writes pack + preview + materials into /mnt/user-data/outputs
+    python3 <name>.py            # writes pack + preview + materials into ./out (or the folder in MCB_OUT)
 
 What it does for you: builds -> QA -> exports the .mcaddon (with place_* functions) -> validates -> renders the contact sheet.
 Then LOOK at the sheet (view the PNG), review with references/design-playbook.md section 10, fix, run again.
@@ -14,12 +14,10 @@ import sys
 
 def _find_skill():
     """Folder that contains SKILL.md + scripts/mcb (works even after this file was copied elsewhere)."""
-    for c in (os.environ.get("MCB_SKILL_DIR"), os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-              "/mnt/skills/user/mc-master-builder", "/mnt/skills/examples/mc-master-builder",
-              "/mnt/skills/public/mc-master-builder", "/mnt/user-data/mc-master-builder"):
+    for c in (os.environ.get("MCB_SKILL_DIR"), os.path.dirname(os.path.dirname(os.path.abspath(__file__)))):
         if c and os.path.isdir(os.path.join(c, "scripts", "mcb")):
             return c
-    raise SystemExit("mc-master-builder not found: set MCB_SKILL_DIR to the folder containing SKILL.md")
+    raise SystemExit("blockrap-bedrock-architect not found: set MCB_SKILL_DIR to the folder containing SKILL.md")
 
 
 SKILL = _find_skill()
@@ -29,7 +27,7 @@ from mcb import *  # noqa: E402,F401,F403
 NAME = "mybuild"            # file/structure name: lowercase a-z 0-9 _  (short: the player types it)
 TITLE = "My Build"          # pack display name
 NAMESPACE = "mcbuilder"     # structure id = NAMESPACE:NAME
-OUT = os.environ.get("MCB_OUT", "/mnt/user-data/outputs")
+OUT = os.environ.get("MCB_OUT", os.path.join(os.getcwd(), "out"))
 GROUND = 1                  # 1 if layer y=0 is the ground/foundation layer (load with ~ ~-1 ~), else 0
 
 

@@ -1,5 +1,6 @@
 ---
 name: blockrap-design
+license: MIT
 description: Design guidance for Minecraft builds that look good, not just valid. Use it together with blockrap-build whenever the user asks for a house, castle, tower, village piece, bridge, dome or any structure and cares how it looks - when they say "make it nicer", "it looks flat", "better roof", "more detail", "pick materials", or when you must choose size, palette, proportions, windows, lighting or interiors before writing a blueprint. Also use it to review a finished blueprint before compiling.
 ---
 
@@ -42,7 +43,7 @@ Use roughly 60 percent of one main material, 30 percent of a second, and 10 perc
 
 - Place light sources on purpose: lanterns or glowstone beside doors, in ceilings every 4 blocks, along paths. Dark corners also let monsters spawn indoors.
 - Clear the interior in the same step as the shell (`box` with `mode: hollow` and `inside: air`). A shell without `inside` leaves the old terrain in the room.
-- Interior furniture (beds, chests, stairs as chairs) needs states and entities that blockrap does not place. Leave the room clear and say so, or suggest the `mc-master-builder` skill for Bedrock interiors.
+- Interior furniture (beds, chests, stairs as chairs) needs states and entities that blockrap does not place. Leave the room clear and say so, or suggest the `blockrap-bedrock-architect` skill for Bedrock interiors.
 
 ## 7. Review before compiling
 
@@ -56,6 +57,12 @@ Go through this list, fix what fails, then run `blockrap validate` and `blockrap
 6. Interior cleared?
 7. Size matches the brief (check `stats`), and the standing spot is written in the description?
 8. Block ids exist on the user's edition (`references/palettes.md` marks the risky ones)?
+
+## Hand-offs
+
+- **Before:** `blockrap` for routing and for the facts that change the answer (edition, version, size).
+- **Alongside:** `blockrap-bedrock-architect` when the build is large, detailed or made from a picture: it uses the same proportion and palette rules.
+- **After:** `blockrap-build` turns the plan into a blueprint and compiles it, and `blockrap-live` places it in a running Java world.
 
 ## Reading list
 

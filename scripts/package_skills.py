@@ -2,7 +2,7 @@
 """Pack each skill into a .skill file (a zip) whose bytes are the same every time.
 
     python3 scripts/package_skills.py                  all skills, written to dist/skills/
-    python3 scripts/package_skills.py skill-audit      only the skills you name
+    python3 scripts/package_skills.py blockrap-audit      only the skills you name
     python3 scripts/package_skills.py -o /tmp/skills   another output folder
 
 A .skill file has one top-level folder with the name of the skill. Cache folders and editor

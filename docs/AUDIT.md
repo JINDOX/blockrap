@@ -28,14 +28,14 @@ Before anything was merged into this project, every file the maintainer supplied
 | minecraft-build-design-skill | zip | 2 | none | none found | No, reviewed only |
 | Five loose notes and skill files | text | 5 | One note recommends `npx` commands that always fetch the newest version, which runs unpinned remote code (3 medium) | various or none | No, reviewed only |
 | A pasted video transcript | text | 1 | 12 low: a zero-width space at the start of each paragraph, which is normal for text copied from a transcript. No hidden instructions were found | n/a | No |
-| Seven earlier skills of the maintainer | `.skill` | 3 to 22 each | 3 low and 2 info: three helper scripts in two skills start a process with fixed arguments (a Node syntax check, and two runs of the skill's own validator), and version numbers such as `1.21.60.33` look like IP addresses. The other five skills are clean | the maintainer's own | **Yes**, after the edits listed in [PROVENANCE](PROVENANCE.md) |
+| The maintainer's own skill files | `.skill` | 3 to 22 each | 3 low and 2 info: three helper scripts start a process with fixed arguments (a Node syntax check, and two runs of the skill's own validator), and version numbers such as `1.21.60.33` look like IP addresses. The rest was clean | the maintainer's own | **Yes** |
 
 ## Things worth knowing
 
 - **A configuration that points at somebody's server.** One of the reviewed archives ships an MCP configuration that starts a Minecraft bot with a fixed public server address and port. Installing it as it is would make the bot connect to that server instead of yours. Check every host and address in a configuration before you install it.
 - **Unpinned installs.** An `npx` command that asks for the newest version fetches and runs whatever is newest at that moment. Pin an exact version, or read the code first.
 - **Version numbers look like IP addresses.** Minecraft versions such as `1.21.60.33` match the IPv4 rule. That rule is only informational, and these are false alarms.
-- **Names from other people's fiction.** One of the maintainer's earlier skills used character, faction and place names from a third-party fictional setting. They were replaced with neutral wording. The list of such words stays outside the repository.
+- **Names from other people's fiction.** Names of characters, factions and places from a third-party fictional setting were found in the material and replaced with neutral wording. The list of such words stays outside the repository.
 - **No secrets, no private keys, no native executables, no hidden instructions** were found in any input.
 
 ## What this does not tell you

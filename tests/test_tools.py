@@ -232,9 +232,9 @@ class RealRepositoryTests(unittest.TestCase):
     def test_expected_skills_are_present(self):
         names = sorted(p.name for p in (ROOT / "skills").iterdir() if p.is_dir())
         self.assertEqual(names, [
-            "bedrock-addon-merge-fps", "bedrock-commandblocks-to-functions", "bedrock-organized-city-generator",
-            "bedrock-world-leveldb", "blockrap", "blockrap-build", "blockrap-control", "blockrap-design",
-            "java-structures-to-bedrock", "mc-master-builder", "minecraft-bedrock-addon", "skill-audit"])
+            "blockrap", "blockrap-audit", "blockrap-bedrock-addon", "blockrap-bedrock-architect",
+            "blockrap-bedrock-city", "blockrap-bedrock-commandblocks", "blockrap-bedrock-import",
+            "blockrap-bedrock-world", "blockrap-build", "blockrap-design", "blockrap-live"])
 
 
 if __name__ == "__main__":

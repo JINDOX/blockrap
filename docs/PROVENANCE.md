@@ -4,8 +4,7 @@ Where everything in this repository comes from, what was kept out, and how that 
 
 ## In short
 
-- **Written for this project:** everything in `blockrap/`, `tools/`, `tests/`, `examples/`, `docs/`, `.claude-plugin/`, the files in the project root, and five skills: `blockrap` (the front door), `blockrap-build`, `blockrap-design`, `blockrap-control` and `skill-audit`.
-- **Earlier work of the maintainer, kept here:** seven skills (`minecraft-bedrock-addon`, `bedrock-addon-merge-fps`, `bedrock-commandblocks-to-functions`, `bedrock-organized-city-generator`, `bedrock-world-leveldb`, `java-structures-to-bedrock`, `mc-master-builder`). They were written earlier in conversations with an AI assistant (Claude). They are included as they were, apart from the edits listed below.
+- **Written by the maintainer**, with the help of an AI assistant (see the end of this page): everything in `blockrap/`, `tools/`, `tests/`, `examples/`, `docs/`, `.claude-plugin/`, the files in the project root, and all the skills: `blockrap` (the front door), `blockrap-design`, `blockrap-build`, `blockrap-live`, `blockrap-audit`, `blockrap-bedrock-architect`, `blockrap-bedrock-addon`, `blockrap-bedrock-commandblocks`, `blockrap-bedrock-city`, `blockrap-bedrock-world` and `blockrap-bedrock-import`.
 - **Third-party code or text:** none. Other people's projects were reviewed to understand what such tools do, and nothing was copied from them.
 - **Licence:** [MIT](../LICENSE), Copyright (c) 2026 jindox.
 
@@ -15,6 +14,7 @@ The goal was one integrated skill suite for Claude that does the same kind of wo
 
 - The blueprint format, the geometry code, the command generator, the pack writer, the RCON client and the scanner were designed and written for this project. They share ideas with other tools, because the same game rules force the same commands. They do not share text or code.
 - Documentation was written in new words. Facts about the game (limits, folder names, command syntax) are facts, and they are stated in this project's own sentences.
+- The skills (instructions, scripts and reference pages) are the maintainer's own work. They share no text or code with the reviewed projects, and the similarity check in `tools/similarity.py` compares them against that material.
 - The test suite was written for this code.
 
 ## How it was checked
@@ -33,12 +33,11 @@ The maintainer supplied this material so that the project would become one integ
 |---|---|---|
 | minecraft-agent-skills | CI and releases, command writing, datapacks, EssentialsX, image assets, modding, multi-loader mods, Paper plugins, resource packs, server administration, mod testing, world generation, WorldEdit | **Not yet.** Only the `fill` and `setblock` side of commands is covered, by `blockrap-build`. Datapacks, resource packs, server administration and plugins are on the [roadmap](ROADMAP.md). |
 | codecraft | Editor extension and datapack tooling | **Not covered.** |
-| minecraft-mcp-server (two archives) | Letting an assistant control a game through a connection | **Partly.** `blockrap-control` builds live through RCON, on localhost only, with a dry run first. A game-connection route is on the roadmap. |
-| minecraft-builder-skill and minecraft-builder-agent | Designing a structure and writing build files | **Covered** by `blockrap-design` and `blockrap-build` (new text and code) and by `mc-master-builder` (earlier work of the maintainer). |
+| minecraft-mcp-server (two archives) | Letting an assistant control a game through a connection | **Partly.** `blockrap-live` builds live through RCON, on localhost only, with a dry run first. A game-connection route is on the roadmap. |
+| minecraft-builder-skill and minecraft-builder-agent | Designing a structure and writing build files | **Covered** by `blockrap-design`, `blockrap-build` and `blockrap-bedrock-architect`. |
 | minecraft-build-design-skill | Design guidance | **Covered** by `blockrap-design`. |
 | Promptcraft | Natural language to schematic files | **Not covered.** The front-door skill turns a request into a plan, but exporting structure files is on the roadmap. |
 | skills-main | General-purpose skills, not about Minecraft | **Not covered.** Skills for other subjects are planned for later, each in its own plugin folder. |
-| The maintainer's seven skill files | Bedrock add-ons, worlds, command blocks, cities and imports | **Kept** as the seven earlier skills listed above. |
 | Notes and a pasted transcript | Background | Read for context only. |
 
 "Covered" means that a skill exists for the area. It does not mean that the skill matches the original in depth: where a reviewed item had scripts, tests or large reference libraries, this project has no equal yet. If you need those areas today, use the original projects under their own licences, and consider writing a skill for this one.
@@ -70,11 +69,6 @@ Other people built tools in these areas, and some are probably better for your n
 - Generators for datapacks and behavior packs.
 
 No code from them was used. If you know a project that this one resembles too closely, please open an issue.
-
-## Edits to the maintainer's earlier skills
-
-- `bedrock-organized-city-generator`: names of characters, factions and places from a third-party fictional setting were replaced with neutral wording.
-- No other change was made. The `bdb.py` file that three of the skills carry is identical in all three, and `tools/check_skills.py` keeps it that way.
 
 ## Names and trademarks
 

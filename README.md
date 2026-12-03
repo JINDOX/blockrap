@@ -1,6 +1,6 @@
 # Blockrap
 
-> **Skills that teach Claude to build in Minecraft.** Twelve skills for Claude Code and for any agent that reads `SKILL.md` files: design a build, compile it into a Java datapack or a Bedrock pack, place it live on your own server, and fix, merge or convert Bedrock add-ons and worlds. A small Python toolkit with no dependencies does the exact work, so builds are checked and repeatable instead of improvised. MIT licence.
+> **Skills that teach Claude to build in Minecraft.** Eleven skills for Claude Code and for any agent that reads `SKILL.md` files: design a build, compile it into a Java datapack or a Bedrock pack, place it live on your own server, and fix, merge or convert Bedrock add-ons and worlds. A small Python toolkit with no dependencies does the exact work, so builds are checked and repeatable instead of improvised. MIT licence.
 
 [![CI](https://github.com/jindox/blockrap/actions/workflows/ci.yml/badge.svg)](https://github.com/jindox/blockrap/actions/workflows/ci.yml)
 
@@ -9,7 +9,7 @@
 - **One front door.** The `blockrap` skill asks the questions that matter (edition, version, what exists), picks the right specialised skill, and keeps the same workflow everywhere: design, build, check, hand over, back up.
 - **Checked, not improvised.** A build starts as a small JSON blueprint that code validates and compiles into plain `fill` and `setblock` commands that you can read. No typos in hundreds of hand-typed commands, and no block names from the wrong edition.
 - **Both editions.** Java datapacks and Bedrock behavior packs from one blueprint, plus skills for Bedrock add-ons, worlds and command blocks.
-- **Safe by design.** A blueprint is data and never runs. Live building is localhost-only, with a dry run first. A skill-audit skill checks third-party skills before you install them.
+- **Safe by design.** A blueprint is data and never runs. Live building is localhost-only, with a dry run first. The `blockrap-audit` skill checks third-party skills before you install them.
 - **Plain Python.** Standard library only, Python 3.9 to 3.13, tested on Linux, Windows and macOS by GitHub Actions.
 - **Easy to join.** Small first issues and a ten-minute path to a first contribution: see [CONTRIBUTING](CONTRIBUTING.md).
 
@@ -23,7 +23,7 @@ Read this in Arabic: [README.ar.md](README.ar.md).
 
 ## Install the skills
 
-**As a Claude Code plugin** (all twelve skills at once):
+**As a Claude Code plugin** (all eleven skills at once):
 
 ```bash
 claude plugin marketplace add jindox/blockrap
@@ -43,29 +43,42 @@ Once the skills are installed, plain requests are enough. For example:
 | You say | What happens |
 |---|---|
 | "Build me a small stone watchtower for my Java world." | The front door routes to design and build. You get a datapack and the command that runs it. |
-| "Put it in my world at 100 64 -200, but show me first." | `blockrap-control` makes a dry run, asks you to back up, then sends the build over RCON on your own computer. |
-| "Make a big castle from this picture for my Bedrock world." | `mc-master-builder` builds a checked `.mcaddon` with a preview image. |
-| "My Bedrock world lags: it has hundreds of command blocks." | `bedrock-commandblocks-to-functions` sorts them and converts the continuous ones into functions. |
-| "Is this skill safe to install?" | `skill-audit` scans it without running anything. |
+| "Put it in my world at 100 64 -200, but show me first." | `blockrap-live` makes a dry run, asks you to back up, then sends the build over RCON on your own computer. |
+| "Make a big castle from this picture for my Bedrock world." | `blockrap-bedrock-architect` builds a checked `.mcaddon` with a preview image. |
+| "My Bedrock world lags: it has hundreds of command blocks." | `blockrap-bedrock-commandblocks` sorts them and converts the continuous ones into functions. |
+| "Is this skill safe to install?" | `blockrap-audit` scans it without running anything. |
 
-## The twelve skills
+## The eleven skills
+
+The name of a skill tells you its type. Every name starts with `blockrap`, and the next word says what the skill is for. All the `blockrap-bedrock-…` skills are for Bedrock Edition.
+
+**Start here, design and build**
 
 | Skill | Use it to | Edition |
 |---|---|---|
 | [blockrap](skills/blockrap/SKILL.md) | Start here: route a request to the right skill, with one shared workflow and safety rules | Both |
 | [blockrap-design](skills/blockrap-design/SKILL.md) | Make a build look good, not only valid: proportions, palettes and ready-made step patterns | Both |
 | [blockrap-build](skills/blockrap-build/SKILL.md) | Turn a build idea into a JSON blueprint, check it, and compile a Java datapack or a Bedrock behavior pack | Both |
-| [blockrap-control](skills/blockrap-control/SKILL.md) | Build live in your own Java world over RCON, on localhost only, with a dry run first | Java |
-| [mc-master-builder](skills/mc-master-builder/SKILL.md) | Build a large or picture-driven structure as a checked `.mcaddon` | Bedrock |
-| [minecraft-bedrock-addon](skills/minecraft-bedrock-addon/SKILL.md) | Build a Bedrock add-on from an idea, or fix one that does not work | Bedrock |
-| [bedrock-addon-merge-fps](skills/bedrock-addon-merge-fps/SKILL.md) | Merge several add-ons into one and study FPS and TPS tricks | Bedrock |
-| [bedrock-commandblocks-to-functions](skills/bedrock-commandblocks-to-functions/SKILL.md) | Turn command blocks into `.mcfunction` files with a time-sliced scheduler | Bedrock |
-| [bedrock-organized-city-generator](skills/bedrock-organized-city-generator/SKILL.md) | Plan and generate a large, organised city directly into Bedrock chunk data | Bedrock |
-| [bedrock-world-leveldb](skills/bedrock-world-leveldb/SKILL.md) | Read, check and edit a Bedrock world file offline in pure Python | Bedrock |
-| [java-structures-to-bedrock](skills/java-structures-to-bedrock/SKILL.md) | Import Java build files (`.litematic`, `.bp`) into a Bedrock world | Java to Bedrock |
-| [skill-audit](skills/skill-audit/SKILL.md) | Check a skill, plugin or zip for safety and privacy problems before you install or publish it | Any |
+| [blockrap-live](skills/blockrap-live/SKILL.md) | Build live in your own Java world over RCON, on localhost only, with a dry run first | Java |
 
-Five were written for this project and seven are earlier work of the maintainer, kept here. [PROVENANCE](docs/PROVENANCE.md) says what came from where. Ideas for the next skills are in the [roadmap](docs/ROADMAP.md), and you can ask for one there.
+**Bedrock specialists**
+
+| Skill | Use it to | Edition |
+|---|---|---|
+| [blockrap-bedrock-architect](skills/blockrap-bedrock-architect/SKILL.md) | Build a large or picture-driven structure as a checked `.mcaddon` with a preview image | Bedrock |
+| [blockrap-bedrock-addon](skills/blockrap-bedrock-addon/SKILL.md) | Build, fix, merge and tune Bedrock add-ons, including FPS and TPS | Bedrock |
+| [blockrap-bedrock-commandblocks](skills/blockrap-bedrock-commandblocks/SKILL.md) | Turn command blocks into `.mcfunction` files with a time-sliced scheduler | Bedrock |
+| [blockrap-bedrock-city](skills/blockrap-bedrock-city/SKILL.md) | Plan and generate a large, organised city directly into Bedrock chunk data | Bedrock |
+| [blockrap-bedrock-world](skills/blockrap-bedrock-world/SKILL.md) | Read, check and edit a Bedrock world file offline in pure Python | Bedrock |
+| [blockrap-bedrock-import](skills/blockrap-bedrock-import/SKILL.md) | Import Java build files (`.litematic`, `.bp`) into a Bedrock world | Java to Bedrock |
+
+**Safety**
+
+| Skill | Use it to | Edition |
+|---|---|---|
+| [blockrap-audit](skills/blockrap-audit/SKILL.md) | Check a skill, plugin or zip for safety and privacy problems before you install or publish it | Any |
+
+The skills hand work to each other. Each one ends with a short list of what to use before it, beside it and after it, so a request such as "a castle in my Bedrock world" moves from design to build to world file without you naming the steps. [PROVENANCE](docs/PROVENANCE.md) says where everything in the project comes from. Ideas for the next skills are in the [roadmap](docs/ROADMAP.md), and you can ask for one there.
 
 ## The toolkit behind the skills
 
@@ -144,7 +157,7 @@ This is a **dry run**: it prints what it would do and sends nothing. Add `--yes`
 - reads the password from the `BLOCKRAP_RCON_PASSWORD` environment variable or a hidden prompt, never from the command line;
 - has no raw-command mode: it can only send `fill` and `setblock` commands built from a validated blueprint (in the Nether or the End they are wrapped in `execute in <dimension> run`).
 
-Setup steps and the full safety model are in [`skills/blockrap-control`](skills/blockrap-control/SKILL.md). Bedrock servers have no RCON, so use the pack route there.
+Setup steps and the full safety model are in [`skills/blockrap-live`](skills/blockrap-live/SKILL.md). Bedrock servers have no RCON, so use the pack route there.
 
 ### Check a skill before you install it
 
@@ -169,7 +182,7 @@ Every row has tests. Details: [SECURITY.md](SECURITY.md).
 ## Project layout
 
 ```text
-skills/          twelve skills for AI assistants (start with skills/blockrap)
+skills/          eleven skills for AI assistants (start with skills/blockrap)
 .claude-plugin/  plugin and marketplace files, so Claude Code can install the skills
 blockrap/        the Python toolkit (blueprint, geometry, emit, packs, rcon, cli, audit/)
 examples/        three blueprints, and community/ for builds shared by other people

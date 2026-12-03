@@ -24,7 +24,7 @@ The current, correct shapes are either the bare string `"minecraft:icon": "short
 
 **A second, easy-to-miss mistake compounds this one:** the shortname string is NOT automatically matched to any vanilla item's texture just because it sounds like one - `"golden_sword"` looks like it should obviously resolve to the vanilla golden sword texture, but it does not unless that exact key happens to also be defined in a currently-active pack's `item_texture.json`. Since you generally can't verify or rely on exactly what shortname keys vanilla's own resource pack internally uses, the reliable fix is to make the icon fully self-contained: draw or source your own small texture, place it in your resource pack, define its shortname explicitly in your own `item_texture.json`, and reference that. This removes any dependency on an assumption about vanilla's internals.
 
-```json
+```jsonc
 // item_texture.json
 {
   "resource_pack_name": "your_pack_name",
@@ -34,7 +34,7 @@ The current, correct shapes are either the bare string `"minecraft:icon": "short
   }
 }
 ```
-```json
+```jsonc
 // the item's component
 "minecraft:icon": "your_namespace_icon"
 ```

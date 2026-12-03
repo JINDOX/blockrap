@@ -64,7 +64,7 @@ Keeping this direction one-way avoids circular imports, which are easy to introd
 
 ## Manifest shape (both packs)
 
-```json
+```jsonc
 {
   "format_version": 2,
   "header": {

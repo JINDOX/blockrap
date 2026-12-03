@@ -1,4 +1,4 @@
-"""mcb - Minecraft Bedrock build toolkit (mc-master-builder skill).
+"""mcb - Minecraft Bedrock build toolkit (blockrap-bedrock-architect skill).
 
     import sys; sys.path.insert(0, "<skill>/scripts")
     from mcb import *

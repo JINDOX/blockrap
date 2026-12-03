@@ -42,7 +42,7 @@ Before you open a pull request, all three checks must pass. Keep your code worki
 | Folder | What is in it |
 |---|---|
 | `blockrap/` | The package: `blueprint` (checks the JSON), `geometry` (shapes), `emit` (commands), `packs` (datapack and behavior pack), `rcon` (live build), `cli`, and `audit/` (the scanner) |
-| `skills/` | Twelve skills for AI assistants. Start with `blockrap`, the front door that routes a request to the right skill |
+| `skills/` | Eleven skills for AI assistants. Start with `blockrap`, the front door that routes a request to the right skill |
 | `.claude-plugin/` | The plugin and marketplace files that let Claude Code install the skills |
 | `examples/` | Three blueprints, and `community/` with blueprints from other people |
 | `tests/` | Unit tests, including tests that check the documentation |
