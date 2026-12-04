@@ -26,7 +26,7 @@ In rough order of how useful they look today.
 1. **Try it in the game.** Run the three examples on Java and on Bedrock and add rows to the [verification log](VERIFIED.md). This is the most valuable help, and it needs players, not code.
 2. **A skill for datapacks written by hand.** Functions beyond `fill` and `setblock`: load and tick tags, advancements, loot tables and predicates, with a checker script.
 3. **A skill for "my pack does nothing".** A step-by-step diagnosis for beginners. It would grow out of the existing [troubleshooting page](../skills/blockrap-build/references/troubleshooting.md).
-4. **Structure-file export.** Write `.nbt` or `.schem` files from a blueprint, so that structure blocks and editors can load a build. It needs a writer and tests that read the files back.
+4. **Structure files.** Read `.schem` and `.nbt` builds into the import skill, and write `.nbt` or `.schem` files from a blueprint, so that structure blocks and editors can load a build. It needs a reader, a writer and tests that read the files back.
 5. **Resource packs.** Textures, models and sounds.
 6. **Server administration.** Setup, backups, permissions and performance, with the same safety rules as live building.
 7. **Plugins and mods.** One skill per platform, each with its own checks.

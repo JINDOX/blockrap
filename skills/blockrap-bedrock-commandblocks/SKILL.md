@@ -1,6 +1,6 @@
 ---
 name: blockrap-bedrock-commandblocks
-description: Convert Minecraft Bedrock command blocks (impulse, repeating, chain, conditional, redstone-powered) into .mcfunction files with a time-sliced tick scheduler, safely and verifiably, and decide which blocks should not be converted. Use it when a Bedrock world lags because of hundreds of command blocks, when the user wants command blocks as functions, wants only the continuous ones converted, wants a better tick rate, wants an earlier conversion audited (dormant, missing or duplicated logic, chunk-gate mistakes, spammy feedback), or wants every command block of a world extracted and classified. It needs the world file, and it edits it through blockrap-bedrock-world.
+description: Convert Minecraft Bedrock command blocks (impulse, repeating, chain, conditional, redstone-powered) into .mcfunction files with a time-sliced tick scheduler, safely and verifiably, and decide which blocks should not be converted. Use it when a Bedrock world lags because of hundreds of command blocks, when the user wants command blocks as functions, wants only the continuous ones converted, wants a better tick rate, wants an earlier conversion audited (dormant, missing or duplicated logic, chunk-gate mistakes, spammy feedback), or wants every command block of a world extracted and classified. It needs the world file, and it edits it through blockrap-bedrock-world. To only list or delete command blocks without converting them, use blockrap-bedrock-world.
 license: MIT
 ---
 

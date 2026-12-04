@@ -1,6 +1,6 @@
 ---
 name: blockrap-bedrock-import
-description: Import Java Edition build files (Litematica .litematic and Axiom .bp blueprints) into a Minecraft Bedrock world with high fidelity - parse them, translate every block state to the Bedrock schema, rotate them, decide which side is the front, measure what was lost, and place them without overlaps. Use it whenever the user supplies .litematic, .bp or .schem builds (for example "copy these buildings into my Bedrock world as they are"), asks to convert Java block states to Bedrock, or complains that imported structures are incomplete, rotated wrongly or inaccurate. Not for designing a new build (use blockrap-design with blockrap-build, or blockrap-bedrock-architect).
+description: Import Java Edition build files (Litematica .litematic and Axiom .bp blueprints) into a Minecraft Bedrock world with high fidelity - parse them, translate every block state to the Bedrock schema, rotate them, decide which side is the front, measure what was lost, and place them without overlaps. Use it whenever the user supplies .litematic or .bp builds (for example "copy these buildings into my Bedrock world as they are"), asks to convert Java block states to Bedrock, or complains that imported structures are incomplete, rotated wrongly or inaccurate. It does not read .schem or .nbt files yet, and it is not for designing a new build (use blockrap-design with blockrap-build, or blockrap-bedrock-architect).
 license: MIT
 ---
 
@@ -11,6 +11,7 @@ Part of Blockrap. Start with the `blockrap` skill when the request is broad. Jav
 ## Before you start
 
 - **Whose builds are these?** A build keeps its author's rights. Ask whether the user made it or may use and share it, and mention that when the result will be published.
+- **Which file?** Only `.litematic` and `.bp` files are read. Sponge `.schem` and vanilla `.nbt` files are not supported yet: say so, and ask for the build as `.litematic` or `.bp`.
 - **Which world?** The target world's own palettes are the only authoritative list of valid block ids. You need the world (or a copy) before you translate.
 - **Back up** the target world before anything is placed in it.
 

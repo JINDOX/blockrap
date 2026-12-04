@@ -1,7 +1,7 @@
 ---
 name: blockrap-audit
 license: MIT
-description: Audit an AI agent skill, plugin, MCP configuration, datapack or zip file for safety and privacy problems before installing, sharing or publishing it, using the blockrap audit tool (a static scan - nothing is run). Use when the user shares a skill, zip, repository or folder and asks "is this safe", before installing third-party skills or plugins, before publishing their own project to catch secrets, personal data and private paths, or when reviewing a pull request that adds scripts, hooks or skill files.
+description: Audit an AI agent skill, plugin, MCP configuration, Minecraft datapack or zip file for safety and privacy problems before installing, sharing or publishing it, using the blockrap audit tool (a static scan - nothing is run). Use when the user shares a skill, zip, repository or folder and asks "is this safe", before installing third-party skills or plugins, before publishing their own project to catch secrets, personal data and private paths, or when reviewing a pull request that adds scripts, hooks or skill files.
 ---
 
 # Audit a skill before you trust it

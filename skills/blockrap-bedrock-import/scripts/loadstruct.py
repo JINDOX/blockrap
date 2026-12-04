@@ -58,4 +58,10 @@ def load_bp(path):
     return arr, gpal, dict(name=hdr.get('Name'), blocks=hdr.get('BlockCount'), be=root.get('BlockEntities', []), dv=root.get('DataVersion'))
 
 def load_any(path):
-    return load_litematic(path) if path.endswith('.litematic') else load_bp(path)
+    lower = path.lower()
+    if lower.endswith('.litematic'):
+        return load_litematic(path)
+    if lower.endswith('.bp'):
+        return load_bp(path)
+    raise ValueError('cannot read %r: only .litematic and .bp builds are supported (.schem and .nbt are not read yet)'
+                     % os.path.basename(path))

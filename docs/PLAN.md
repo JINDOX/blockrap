@@ -25,8 +25,9 @@ A skill repository for Claude. Today it teaches Claude to build in Minecraft, an
 | D13 | Every skill is named `blockrap` or `blockrap-` plus its type, and all Bedrock skills are `blockrap-bedrock-…`. | The name tells the type, and the skills sort together in every list. |
 | D14 | Every skill ends with a `## Hand-offs` section (before, alongside, after) and carries `license: MIT`. | The suite is one product: a request moves from skill to skill, and a skill copied alone still says what it needs and under which licence it is shared. |
 | D15 | The documentation tests cover every skill page. | A skill is only as trustworthy as the commands, paths and examples in it, so they are checked like the code. |
+| D16 | Skills with overlapping subjects name each other in their descriptions, the hub routes a multi-skill request in a fixed order, and no description or page promises a file type or a feature that no skill handles. | A fresh agent that had only the descriptions chose the wrong skill for lag, for RCON setup and for `.schem` files. Tests now protect each of those routes. |
 
-Decisions D8 to D12 were taken on 2 December 2026, and D13 to D15 on 3 December 2026.
+Decisions D8 to D12 were taken on 2 December 2026, D13 to D15 on 3 December 2026, and D16 on 4 December 2026.
 
 ## Done
 

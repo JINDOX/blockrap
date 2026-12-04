@@ -7,6 +7,8 @@ forget in one of the places that list the skills, so these tests check that the 
   * every skill folder is in the skills catalog and in both READMEs, and every listed skill exists,
   * the number of skills written in words or digits equals the number of folders,
   * every skill says when to use it, and no two skills describe themselves in the same words,
+  * a request that fits two skills still reaches the right one: the hub routes in a fixed order, skills with
+    overlapping subjects name each other, and no description promises a file type that the skill never mentions,
   * every skill is named by one rule (`blockrap`, then its type), carries the licence, and ends with
     hand-offs that name real skills, so that no skill stands alone,
   * the plugin and marketplace files are strict JSON, agree with each other and with the package
@@ -24,6 +26,7 @@ import os
 import re
 import shutil
 import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 from typing import Dict, Iterable, List, Tuple
@@ -54,6 +57,17 @@ MARKETPLACE_KEYS = {"name", "description", "owner", "plugins"}
 MARKETPLACE_PLUGIN_KEYS = {"name", "source", "description", "version", "category", "tags"}
 HANDOFF_LABELS = ("Before", "Alongside", "After")
 NAME_RULE = re.compile(r"^blockrap(-[a-z0-9]+)*$")
+# Skills whose subjects overlap. The first skill's description must tell the reader when to use the second, so
+# that a request that fits both is sent to the better one.
+TIE_BREAKS = (
+    ("blockrap-bedrock-addon", "blockrap-bedrock-commandblocks"),   # lag from add-ons, or lag from command blocks
+    ("blockrap-bedrock-commandblocks", "blockrap-bedrock-world"),   # convert command blocks, or only list or delete them
+    ("blockrap-bedrock-world", "blockrap-bedrock-commandblocks"),   # edit a world file, or convert command blocks
+    ("blockrap-bedrock-world", "blockrap-bedrock-addon"),           # world data, or add-on code
+)
+# What the hub says no skill covers yet. No routing row may promise any of it.
+UNCOVERED_WORDS = ("advancement", "loot table", "predicate", "recipe", "plugin", "resource pack", ".schem", ".nbt")
+TEXT_SUFFIXES = {".md", ".py", ".json", ".jsonc", ".txt", ".toml", ".yml", ".yaml", ".mcfunction"}
 
 
 def read(rel: str) -> str:
@@ -98,17 +112,59 @@ def section(text: str, title: str) -> str:
     return ""
 
 
-def routing_targets(hub_text: str) -> List[str]:
-    """Skill names written in backticks in the second column of the hub's routing table."""
-    targets: List[str] = []
+def routing_rows(hub_text: str) -> List[Tuple[str, List[str]]]:
+    """(what the user wants, skills to load in order) for each row of the hub's routing table."""
+    rows: List[Tuple[str, List[str]]] = []
     for line in section(hub_text, "Route the request").splitlines():
         if not line.startswith("|"):
             continue
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
         if len(cells) < 3 or set(cells[0]) <= set("-: ") or cells[0].lower().startswith("the user wants"):
             continue
-        targets.extend(re.findall(r"`([a-z0-9-]+)`", cells[1]))
-    return targets
+        rows.append((cells[0], re.findall(r"`([a-z0-9-]+)`", cells[1])))
+    return rows
+
+
+def routing_targets(hub_text: str) -> List[str]:
+    """Skill names written in backticks in the second column of the hub's routing table."""
+    return [name for _, names in routing_rows(hub_text) for name in names]
+
+
+def route_for(hub_text: str, phrase: str) -> List[str]:
+    """The skills, in order, of the first routing row whose first column contains `phrase`."""
+    for wanted, skills in routing_rows(hub_text):
+        if phrase.lower() in wanted.lower():
+            return skills
+    return []
+
+
+def in_order(found: List[str], wanted: List[str]) -> bool:
+    """True when every name in `wanted` is in `found`, in that order. Other names may sit between them."""
+    if any(name not in found for name in wanted):
+        return False
+    places = [found.index(name) for name in wanted]
+    return places == sorted(places)
+
+
+def redirects_to(description: str, name: str) -> bool:
+    """True when a description tells the reader to go to `name`: "use NAME" or "goes to NAME" in one sentence."""
+    pattern = r"\b(?:use|goes to)\b[^.;]*?(?<![\w-])%s(?![\w-])" % re.escape(name)
+    return re.search(pattern, description, flags=re.IGNORECASE) is not None
+
+
+def file_types_named(description: str) -> List[str]:
+    """File extensions written in a description, such as `.mcaddon` or `.litematic`. `level.dat` is not one."""
+    return sorted(set(re.findall(r"(?<![\w/])(\.[a-z][a-z0-9]{1,11})\b", description)))
+
+
+def skill_files_text(folder: Path) -> str:
+    """Everything a skill carries except its description: the body of SKILL.md, references, scripts, assets."""
+    text = (folder / "SKILL.md").read_text(encoding="utf-8")
+    parts = [text.split("\n---", 1)[1] if text.startswith("---") and "\n---" in text else text]
+    for path in sorted(folder.rglob("*")):
+        if path.is_file() and path.name != "SKILL.md" and path.suffix in TEXT_SUFFIXES:
+            parts.append(path.read_text(encoding="utf-8", errors="ignore"))
+    return "\n".join(parts)
 
 
 def counts_in_text(text: str) -> List[int]:
@@ -252,6 +308,53 @@ class HelperTests(unittest.TestCase):
         ])
         self.assertEqual(routing_targets(hub), ["blockrap-design", "blockrap-build", "blockrap-bedrock-world"])
         self.assertEqual(routing_targets("no table here"), [])
+
+    def test_routing_rows_pair_each_wish_with_its_skills_in_order(self):
+        hub = "\n".join([
+            "## 2. Route the request", "",
+            "| The user wants | Load | You hand back |", "|---|---|---|",
+            "| A tower (`.mcpack`) | `blockrap-design`, then `blockrap-build` | A pack |",
+            "| Lag | `blockrap-a` | x |",
+            "## 3. Later", "| Z | `blockrap-z` | y |",
+        ])
+        self.assertEqual(routing_rows(hub), [("A tower (`.mcpack`)", ["blockrap-design", "blockrap-build"]),
+                                             ("Lag", ["blockrap-a"])])
+        self.assertEqual(route_for(hub, "LAG"), ["blockrap-a"])
+        self.assertEqual(route_for(hub, "nothing like this"), [])
+        self.assertEqual(route_for("no table here", "lag"), [])
+
+    def test_in_order_needs_every_name_and_the_right_order(self):
+        self.assertTrue(in_order(["a", "x", "b"], ["a", "b"]))
+        self.assertFalse(in_order(["b", "a"], ["a", "b"]))
+        self.assertFalse(in_order(["a"], ["a", "b"]))
+        self.assertTrue(in_order([], []))
+
+    def test_a_redirect_needs_use_or_goes_to_before_the_name(self):
+        self.assertTrue(redirects_to("Lag from command blocks goes to blockrap-a.", "blockrap-a"))
+        self.assertTrue(redirects_to("Not for add-ons (use blockrap-a), thanks.", "blockrap-a"))
+        self.assertTrue(redirects_to("To only list them, use blockrap-a.", "blockrap-a"))
+        self.assertFalse(redirects_to("It edits it through blockrap-a.", "blockrap-a"))
+        self.assertFalse(redirects_to("Use it often. Then blockrap-a.", "blockrap-a"))
+        self.assertFalse(redirects_to("Use blockrap-a-b here.", "blockrap-a"))
+
+    def test_file_types_are_read_from_descriptions(self):
+        text = "Make a .mcaddon (or .mcpack), read level.dat and a.b, convert x.schem. Use .bp too."
+        self.assertEqual(file_types_named(text), [".bp", ".mcaddon", ".mcpack"])
+        self.assertEqual(file_types_named("no files here."), [])
+
+    def test_skill_files_text_leaves_out_the_description_and_reads_the_rest(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "demo"
+            (folder / "references").mkdir(parents=True)
+            (folder / "SKILL.md").write_text("---\nname: demo\ndescription: needs .zzz\n---\n# Demo\nbody .yyy\n",
+                                             encoding="utf-8")
+            (folder / "references" / "a.md").write_text("reference .xxx", encoding="utf-8")
+            (folder / "references" / "b.bin").write_bytes(b"\xff\xfe .binary")
+            text = skill_files_text(folder)
+        self.assertNotIn(".zzz", text)
+        self.assertIn(".yyy", text)
+        self.assertIn(".xxx", text)
+        self.assertNotIn(".binary", text)
 
     def test_counts_are_found_as_words_and_digits(self):
         self.assertEqual(counts_in_text("Twelve skills and all 12 skills, but five were written"), [12, 12])
@@ -459,6 +562,69 @@ class LinkTests(unittest.TestCase):
         for name, text in self.texts.items():
             linked |= set(skill_references(handoff_text(text))) - {name}
         self.assertEqual(sorted(set(self.names) - {HUB} - linked), [], "skills that no other skill hands over to")
+
+
+class RoutingTests(unittest.TestCase):
+    """A request that fits two skills must still reach the right one, and no page may promise what is missing."""
+
+    def setUp(self) -> None:
+        self.hub = read("skills/%s/SKILL.md" % HUB)
+        self.described = descriptions()
+
+    def test_setting_up_rcon_goes_to_the_live_skill(self):
+        self.assertEqual(route_for(self.hub, "RCON"), ["blockrap-live"])
+        self.assertIn("RCON", self.described["blockrap-live"])
+
+    def test_lag_from_command_blocks_goes_to_the_converter_and_then_the_world_skill(self):
+        self.assertTrue(in_order(route_for(self.hub, "laggy world"),
+                                 ["blockrap-bedrock-commandblocks", "blockrap-bedrock-world"]))
+
+    def test_a_city_starts_from_the_imports_and_ends_in_the_world_file(self):
+        self.assertEqual(route_for(self.hub, "organised city"),
+                         ["blockrap-bedrock-import", "blockrap-bedrock-city", "blockrap-bedrock-world"])
+
+    def test_removing_command_blocks_without_converting_them_goes_to_the_world_skill(self):
+        self.assertEqual(route_for(self.hub, "removing command blocks"), ["blockrap-bedrock-world"])
+
+    def test_neighbouring_skills_tell_the_reader_when_the_other_one_is_better(self):
+        for name, neighbour in TIE_BREAKS:
+            with self.subTest("%s -> %s" % (name, neighbour)):
+                self.assertTrue(redirects_to(self.described[name], neighbour),
+                                "%s never says to use %s when it is the better choice" % (name, neighbour))
+
+    def test_descriptions_name_only_skills_that_exist(self):
+        names = set(skill_names())
+        for name, text in self.described.items():
+            with self.subTest(name):
+                named = set(re.findall(r"blockrap(?:-[a-z0-9]+)*", text))
+                self.assertEqual(sorted(named - names), [], "names a skill that does not exist")
+
+    def test_the_build_skill_says_what_it_does_not_write(self):
+        for word in ("advancements", "loot tables", "recipes", "predicates"):
+            with self.subTest(word):
+                self.assertIn(word, self.described["blockrap-build"])
+
+    def test_the_hub_is_honest_about_what_no_skill_covers(self):
+        gaps = section(self.hub, "What is not covered")
+        for phrase in ("advancements", "loot tables", "resource packs", "Java Edition", "structure files"):
+            with self.subTest(phrase):
+                self.assertIn(phrase, gaps)
+        for name in ("blockrap-bedrock-addon", "blockrap-design", "blockrap-build"):
+            with self.subTest(name):
+                self.assertTrue(mentions(gaps, name), "the gap list does not say what to use instead")
+
+    def test_nothing_listed_as_not_covered_is_promised_by_the_routing_table(self):
+        for wanted, _ in routing_rows(self.hub):
+            for word in UNCOVERED_WORDS:
+                with self.subTest("%s / %s" % (wanted[:30], word)):
+                    self.assertNotIn(word, wanted.lower())
+
+    def test_a_description_only_names_file_types_that_the_skill_really_mentions(self):
+        for name, text in self.described.items():
+            body = skill_files_text(SKILLS_DIR / name)
+            for ext in file_types_named(text):
+                with self.subTest("%s %s" % (name, ext)):
+                    self.assertIn(ext, body, "%s names %s but nothing else in the skill mentions it" % (name, ext))
 
 
 class ManifestTests(unittest.TestCase):

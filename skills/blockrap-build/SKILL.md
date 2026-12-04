@@ -1,7 +1,7 @@
 ---
 name: blockrap-build
 license: MIT
-description: Plan a Minecraft build as a small JSON blueprint and compile it into a Java datapack or a Bedrock behavior pack with the blockrap tool. Use this whenever the user wants Claude to design or generate a build for Minecraft (a house, tower, wall, dome, bridge, arena), asks for a datapack, a .mcfunction file, a .mcpack, "a function that builds X", or wants a repeatable build they can review instead of typing commands by hand. Also use it to fix, resize or re-style a build that was made with blockrap.
+description: Plan a Minecraft build as a small JSON blueprint and compile it into a Java datapack or a Bedrock behavior pack with the blockrap tool. Use this whenever the user wants Claude to design or generate a build for Minecraft (a house, tower, wall, dome, bridge, arena), asks for a datapack that builds something, a .mcfunction file, a .mcpack, "a function that builds X", or wants a repeatable build they can review instead of typing commands by hand. Also use it to fix, resize or re-style a build that was made with blockrap. Not for hand-written datapack features such as advancements, loot tables, recipes or predicates, which no Blockrap skill covers yet.
 ---
 
 # Build with blockrap

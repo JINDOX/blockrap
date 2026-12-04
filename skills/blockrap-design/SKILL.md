@@ -1,7 +1,7 @@
 ---
 name: blockrap-design
 license: MIT
-description: Design guidance for Minecraft builds that look good, not just valid. Use it together with blockrap-build whenever the user asks for a house, castle, tower, village piece, bridge, dome or any structure and cares how it looks - when they say "make it nicer", "it looks flat", "better roof", "more detail", "pick materials", or when you must choose size, palette, proportions, windows, lighting or interiors before writing a blueprint. Also use it to review a finished blueprint before compiling.
+description: Design guidance for Minecraft builds that look good, not just valid. Use it together with blockrap-build before writing the blueprint for a house, castle, tower, village piece, bridge, dome or any structure, and whenever the user cares how a build looks - when they say "make it nicer", "it looks flat", "better roof", "more detail", "pick materials", or when you must choose size, palette, proportions, windows, lighting or interiors. Also use it to review a finished blueprint before compiling.
 ---
 
 # Design a build that reads well
