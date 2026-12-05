@@ -33,10 +33,13 @@ from typing import Dict, List
 from unittest import mock
 
 from tests.quickfail import QuickFailureCase
+from tests.scripthelp import no_bytecode
 
 ROOT = Path(__file__).resolve().parent.parent
 IMPORT_SKILL = ROOT / "skills" / "blockrap-bedrock-import"
 SCRIPTS = IMPORT_SKILL / "scripts"
+CACHE_FOLDER = SCRIPTS / "__pycache__"
+CACHE_EXISTED = CACHE_FOLDER.exists()      # looked at once, before any test has run
 TABLE = IMPORT_SKILL / "references" / "translator-table.md"
 SKILL_MD = IMPORT_SKILL / "SKILL.md"
 
@@ -69,7 +72,8 @@ def load_script(name: str):
     spec = importlib.util.spec_from_file_location(name, str(SCRIPTS / (name + ".py")))
     module = importlib.util.module_from_spec(spec)
     sys.modules[name] = module
-    spec.loader.exec_module(module)
+    with no_bytecode():
+        spec.loader.exec_module(module)
     return module
 
 
@@ -1550,6 +1554,13 @@ class SkillPageTests(QuickFailureCase):
 
     def test_the_page_says_that_a_damaged_file_stops_with_an_error(self):
         self.assertIn("damaged", self.text)
+
+
+class NoCacheFolderTests(QuickFailureCase):
+    def test_loading_the_scripts_leaves_no_cache_folder_in_the_skill(self):
+        # A cache folder inside skills/ fails the skill checks, and it would be published with the skill. This test
+        # looks at the folder directly, so it does not depend on which test runs before the skill check.
+        self.assertTrue(CACHE_EXISTED or not CACHE_FOLDER.exists(), "loading the scripts created " + str(CACHE_FOLDER))
 
 
 class PackageAvailabilityTests(QuickFailureCase):

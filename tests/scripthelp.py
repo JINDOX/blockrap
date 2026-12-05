@@ -5,13 +5,29 @@ import contextlib
 import io
 import shutil
 import subprocess
+import sys
 from pathlib import Path
-from typing import Callable, Dict, Optional, Tuple
+from typing import Callable, Dict, Iterator, Optional, Tuple
 
 ROOT = Path(__file__).resolve().parent.parent
 HAVE_GIT = shutil.which("git") is not None
 NOREPLY = "12345+example-user@users.noreply.github.com"
 REAL_EMAIL = "real.person@example.com"
+
+
+@contextlib.contextmanager
+def no_bytecode() -> Iterator[None]:
+    """Write no .pyc files while the block runs.
+
+    Loading a skill script normally leaves a __pycache__ folder next to it. A cache folder inside skills/ fails the
+    skill checks, and it would be shipped with the skill.
+    """
+    before = sys.dont_write_bytecode
+    sys.dont_write_bytecode = True
+    try:
+        yield
+    finally:
+        sys.dont_write_bytecode = before
 
 
 def fake_token() -> str:

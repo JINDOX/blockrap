@@ -26,12 +26,15 @@ from pathlib import Path
 from typing import Dict, List
 
 from tests.quickfail import QuickFailureCase
+from tests.scripthelp import no_bytecode
 
 ROOT = Path(__file__).resolve().parent.parent
 SKILLS = ROOT / "skills"
 WORLD_SCRIPTS = SKILLS / "blockrap-bedrock-world" / "scripts"
 COMMAND_SCRIPTS = SKILLS / "blockrap-bedrock-commandblocks" / "scripts"
 CITY_SCRIPTS = SKILLS / "blockrap-bedrock-city" / "scripts"
+SCRIPT_FOLDERS = (WORLD_SCRIPTS, COMMAND_SCRIPTS, CITY_SCRIPTS)
+CACHES_EXISTED = [(folder / "__pycache__").exists() for folder in SCRIPT_FOLDERS]     # looked at once, before any test runs
 
 try:
     import numpy
@@ -54,7 +57,8 @@ def load_script(folder: Path, name: str):
     spec = importlib.util.spec_from_file_location(name, str(folder / (name + ".py")))
     module = importlib.util.module_from_spec(spec)
     sys.modules[name] = module
-    spec.loader.exec_module(module)
+    with no_bytecode():
+        spec.loader.exec_module(module)
     return module
 
 
@@ -677,6 +681,16 @@ class WheelSchedulerTests(TempDirCase):
 
 
 # ----------------------------------------------------------------------------------------- editing helpers
+class NoCacheFolderTests(QuickFailureCase):
+    def test_loading_the_scripts_leaves_no_cache_folder_in_the_skills(self):
+        # A cache folder inside skills/ fails the skill checks, and it would be published with the skill. This test
+        # looks at the folders directly, so it does not depend on which test runs before the skill check.
+        for folder, existed in zip(SCRIPT_FOLDERS, CACHES_EXISTED):
+            with self.subTest(folder=folder.parent.name):
+                self.assertTrue(existed or not (folder / "__pycache__").exists(),
+                                "loading the scripts created a cache folder in " + str(folder))
+
+
 class NumpyAvailabilityTests(QuickFailureCase):
     def test_numpy_is_installed_when_the_job_requires_it(self):
         if REQUIRE_NUMPY:
