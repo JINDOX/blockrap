@@ -56,6 +56,7 @@ def main(world, out):
     orphans = [r for r in rows if r['block'] == 'chain_command_block' and (r['dim'], r['x'], r['y'], r['z']) not in seen]
     summary = dict(total=len(rows), heads=len(heads), chain_blocks=len(seen), orphan_chain_blocks=len(orphans),
                    classes=dict(collections.Counter(h['class'] for h in heads)), blocks=dict(collections.Counter(r['block'] for r in rows)))
-    json.dump(dict(rows=rows, heads=heads, summary=summary), open(out, 'w'), ensure_ascii=False, indent=1)
+    with open(out, 'w', encoding='utf-8') as f:      # utf-8 on purpose: command text and names may be Arabic or any other script
+        json.dump(dict(rows=rows, heads=heads, summary=summary), f, ensure_ascii=False, indent=1)
     print(json.dumps(summary, indent=1))
 if __name__ == '__main__': main(sys.argv[1], sys.argv[2])

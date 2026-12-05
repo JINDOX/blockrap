@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bdb
 
 def main(world, baseline=None):
-    p = os.path.join(world, 'db'); cur = open(os.path.join(p, 'CURRENT')).read().strip()
+    p = os.path.join(world, 'db'); cur = bdb.read_file(os.path.join(p, 'CURRENT'), 'r').strip()
     man = bdb.read_manifest(os.path.join(p, cur))
     for n in sorted(man['files']):
         b, e = bdb.verify_ldb(os.path.join(p, '%06d.ldb' % n)); print(f"table {n:06d}: {b} blocks, {e} entries, CRC+order OK")

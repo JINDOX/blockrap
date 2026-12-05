@@ -39,7 +39,7 @@ Part of Blockrap. Start with the `blockrap` skill when the request is broad. A c
 ## Files
 
 - `scripts/bdb.py`: the world-file library. It is the same file as in `blockrap-bedrock-world`, and a test keeps all copies identical.
-- `scripts/build_palette_library.py`: harvests palette entries from a world.
+- `scripts/build_palette_library.py`: harvests palette entries from a world into a JSON file.
 - `references/interiors.md`: the interior generator in detail (stair core, partitions, room kinds, lighting, verification).
 
 ## Hand-offs

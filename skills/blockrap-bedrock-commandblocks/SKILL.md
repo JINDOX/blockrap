@@ -41,7 +41,7 @@ A naive design gates every head and evaluates it on every tick. In the world thi
 
 ## Rules that bite
 
-- Gate every job with `execute positioned X.5 Y.5 Z.5 if block ~ ~ ~ REPLACEMENT run function ...`. It then runs only while the chunk is loaded and the replacement block is still there.
+- Gate every job with `execute positioned CX CY CZ if block ~ ~ ~ REPLACEMENT run function ...`, where each C value is the block coordinate plus 0.5 (block -5 is centred on -4.5, not -5.5). It then runs only while the chunk is loaded and the replacement block is still there.
 - Never create the objective on every tick: `scoreboard objectives add` fails and spams. Embed it in the world and keep a once-per-player fallback.
 - `sendcommandfeedback true` makes `execute as @p run ...` inside a function print to players. Set it to false when you convert.
 - Bedrock has no `execute store`, so command success has to be emulated: check the condition first, then run.

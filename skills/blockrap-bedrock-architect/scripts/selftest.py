@@ -57,7 +57,11 @@ h = Build((30, 30, 30), "h", seed=1)
 h.fill(0, 0, 0, 29, 0, 29, Mix(("grass_block", 5), ("dirt", 1)))
 house(h, 8, 8, 1, 11, 9, 2, "stone", "west")
 tree(h, 3, 1, 3, "oak", seed=1)
-check(qa(h)["floating_fragments"] == [], "recipes produce no floating fragments (qa)")
+fragments = qa(h)["floating_fragments"]
+if isinstance(fragments, str):      # scipy is optional: qa() says so in plain words instead of counting fragments
+    print("skip ", "recipes produce no floating fragments (qa): " + fragments)
+else:
+    check(fragments == [], "recipes produce no floating fragments (qa)")
 data, info = build_bytes(h)
 _, rt = nbt.loads(data)
 sx, sy, sz = (int(v) for v in rt["size"])

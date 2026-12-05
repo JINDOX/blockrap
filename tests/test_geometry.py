@@ -3,6 +3,7 @@ import unittest
 
 from blockrap.geometry import (Box, box_interior, box_parts, coalesce, cylinder_boxes, pyramid_boxes,
                                   sphere_boxes, split_box)
+from tests.quickfail import QuickFailureCase
 
 
 def cells(boxes):
@@ -94,7 +95,7 @@ class TestRoundShapes(unittest.TestCase):
         self.assertEqual(got, {(x, y, -z) for x, y, z in got})
 
 
-class TestCoalesce(unittest.TestCase):
+class TestCoalesce(QuickFailureCase):
     def test_merging_keeps_exactly_the_same_blocks(self):
         rnd = random.Random(7)
         for _ in range(40):

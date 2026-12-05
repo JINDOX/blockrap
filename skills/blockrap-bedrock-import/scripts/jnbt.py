@@ -1,4 +1,13 @@
 import struct, gzip, zlib
+
+MAX_UNPACKED = 1 << 30      # refuse gzip data that unpacks to more than 1 GiB (a "zip bomb" would otherwise fill the memory)
+BP_MAGIC = bytes.fromhex('0ae5bb36')
+
+
+class NbtError(ValueError):
+    """The file is damaged, cut short, too large, or not the kind of NBT file the loader expects."""
+
+
 class JR:
     """big-endian (Java) NBT reader"""
     def __init__(self, d, p=0): self.d = d; self.p = p
@@ -20,7 +29,9 @@ class JR:
         if t == 5: return self.f32()
         if t == 6: return self.f64()
         if t == 7:
-            n = self.i32(); v = self.d[self.p:self.p + n]; self.p += n; return v
+            n = self.i32()
+            if n < 0 or self.p + n > len(self.d): raise NbtError('truncated NBT data (a byte array is longer than the file)')
+            v = self.d[self.p:self.p + n]; self.p += n; return v
         if t == 8: return self.s()
         if t == 9:
             it = self.u8(); n = self.i32(); return [self.payload(it) for _ in range(n)]
@@ -34,22 +45,49 @@ class JR:
             n = self.i32(); v = struct.unpack_from('>%di' % n, self.d, self.p); self.p += 4 * n; return list(v)
         if t == 12:
             n = self.i32(); v = struct.unpack_from('>%dq' % n, self.d, self.p); self.p += 8 * n; return list(v)
-        raise ValueError('bad tag %d at %d' % (t, self.p))
+        raise NbtError('bad NBT tag %d at byte %d' % (t, self.p))
     def root(self):
-        t = self.u8(); nm = self.s(); return nm, self.payload(t)
+        try:
+            t = self.u8(); nm = self.s(); return nm, self.payload(t)
+        except (IndexError, struct.error, RecursionError) as e:
+            raise NbtError('truncated or damaged NBT data (%s)' % type(e).__name__) from None
+
+
+def _read(path):
+    with open(path, 'rb') as f: return f.read()
+
+
+def gunzip(data):
+    """Unpack gzip data (one or more members). Stops with NbtError when the data is damaged, cut short or too large."""
+    out = []; total = 0
+    while data:
+        z = zlib.decompressobj(16 + zlib.MAX_WBITS)
+        try: chunk = z.decompress(data, MAX_UNPACKED - total + 1)
+        except zlib.error as e: raise NbtError('damaged gzip data (%s)' % e) from None
+        total += len(chunk)
+        if total > MAX_UNPACKED: raise NbtError('refusing to unpack more than %d MiB of data' % (MAX_UNPACKED >> 20))
+        if not z.eof: raise NbtError('gzip data is cut short')
+        out.append(chunk); data = z.unused_data.lstrip(b'\x00')
+    return b''.join(out)
+
 
 def load_gz_nbt(path):
-    d = open(path, 'rb').read()
-    try: d = gzip.decompress(d)
-    except Exception: pass
+    d = _read(path)
+    if d[:2] == b'\x1f\x8b': d = gunzip(d)      # a plain, uncompressed NBT file is read as it is
     return JR(d).root()[1]
 
+
 def load_bp(path):
-    d = open(path, 'rb').read()
-    assert d[:4] == bytes.fromhex('0ae5bb36')
-    hl = struct.unpack('>I', d[4:8])[0]
-    hdr = JR(d, 8).root()[1]
-    p = 8 + hl
-    pl = struct.unpack('>I', d[p:p + 4])[0]; png = d[p + 4:p + 4 + pl]; p += 4 + pl
-    dl = struct.unpack('>I', d[p:p + 4])[0]; body = gzip.decompress(d[p + 4:p + 4 + dl])
-    return hdr, png, body
+    d = _read(path)
+    if d[:4] != BP_MAGIC: raise NbtError('not an Axiom .bp file (the first four bytes are wrong)')
+    try:
+        hl = struct.unpack('>I', d[4:8])[0]
+        hdr = JR(d, 8).root()[1]
+        p = 8 + hl
+        pl = struct.unpack('>I', d[p:p + 4])[0]
+        if p + 4 + pl > len(d): raise NbtError('the .bp file is cut short (the thumbnail)')
+        png = d[p + 4:p + 4 + pl]; p += 4 + pl
+        dl = struct.unpack('>I', d[p:p + 4])[0]
+    except struct.error: raise NbtError('the .bp file is cut short') from None
+    if p + 4 + dl > len(d): raise NbtError('the .bp file is cut short (the block data)')
+    return hdr, png, gunzip(d[p + 4:p + 4 + dl])

@@ -1,4 +1,4 @@
-import sys, pickle, struct
+import sys, struct
 sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__)))
 import bdb
 

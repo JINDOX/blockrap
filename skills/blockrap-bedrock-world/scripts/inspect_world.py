@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bdb
 
 def read_level(path):
-    d = open(path, 'rb').read(); ver, ln = struct.unpack_from('<ii', d, 0)
+    d = bdb.read_file(path); ver, ln = struct.unpack_from('<ii', d, 0)
     r = bdb.NBTReader(d, 8); r.u8(); name = r.s(); return ver, r.payload(10)
 
 def main(world, show_cmd=False):

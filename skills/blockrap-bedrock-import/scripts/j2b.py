@@ -1,5 +1,5 @@
 """Java block-state string -> Bedrock (name, states) translator + 90-degree rotation of Java states."""
-import re, pickle
+import re
 KNOWN = set()          # fill with set_known(names_from_the_target_world) - the world's own palettes are the safest source of valid Bedrock ids
 # names I am confident exist in current Bedrock but never occur in this particular world
 KNOWN |= set('''tuff tuff_bricks polished_tuff chiseled_tuff chiseled_tuff_bricks cut_copper exposed_cut_copper weathered_cut_copper oxidized_cut_copper
@@ -15,31 +15,43 @@ FACE6 = {'down': 0, 'up': 1, 'north': 2, 'south': 3, 'west': 4, 'east': 5}
 WOODS = ['oak', 'spruce', 'birch', 'jungle', 'acacia', 'dark_oak', 'mangrove', 'cherry', 'pale_oak', 'bamboo', 'crimson', 'warped']
 ROT = {'north': 'east', 'east': 'south', 'south': 'west', 'west': 'north', 'up': 'up', 'down': 'down'}
 
+AIR = ('air', 'cave_air', 'void_air', 'structure_void')
+VANILLA_NAME = re.compile(r'[a-z0-9_]+')    # a vanilla block name once "minecraft:" is cut off; modded (other namespace) and damaged names fail it
+
 def parse(s):
-    if '[' not in s: return s.replace('minecraft:', ''), {}
-    n, rest = s.split('[', 1)
-    return n.replace('minecraft:', ''), dict(kv.split('=') for kv in rest[:-1].split(','))
+    """'minecraft:oak_stairs[facing=east]' -> ('oak_stairs', {'facing': 'east'}). Raises ValueError for a damaged state string."""
+    name, bracket, rest = s.partition('[')
+    if name.startswith('minecraft:'): name = name[len('minecraft:'):]
+    if not bracket: return name, {}
+    if not rest.endswith(']'): raise ValueError('bad block state %r' % s)
+    props = {}
+    if rest[:-1]:
+        for kv in rest[:-1].split(','):
+            pair = kv.split('=')
+            if len(pair) != 2 or not pair[0]: raise ValueError('bad block state %r' % s)
+            props[pair[0]] = pair[1]
+    return name, props
 
 def fmt(n, p):
-    return 'minecraft:' + n + ('[' + ','.join('%s=%s' % (k, p[k]) for k in sorted(p)) + ']' if p else '')
+    return (n if ':' in n else 'minecraft:' + n) + ('[' + ','.join('%s=%s' % (k, p[k]) for k in sorted(p)) + ']' if p else '')
 
 def rotate(s, k):
-    """rotate a Java state string clockwise (seen from above) by k*90 degrees"""
+    """rotate a Java state string clockwise (seen from above) by k*90 degrees. A damaged state is returned unchanged (translate() skips it)."""
     k %= 4
     if k == 0: return s
-    n, p = parse(s)
-    for _ in range(k):
-        q = {}
-        for a, b in p.items():
-            if a == 'facing' and b in ROT: q[a] = ROT[b]
-            elif a == 'axis': q[a] = {'x': 'z', 'z': 'x', 'y': 'y'}[b]
-            elif a in ('north', 'east', 'south', 'west'): q[ROT[a]] = b
-            elif a == 'rotation': q[a] = str((int(b) + 4) % 16)
-            else: q[a] = b
-        # keep keys of unrotated props
-        for a in ('north', 'east', 'south', 'west'):
-            pass
-        p = q
+    try:
+        n, p = parse(s)
+        for _ in range(k):
+            q = {}
+            for a, b in p.items():
+                if a == 'facing' and b in ROT: q[a] = ROT[b]
+                elif a == 'axis': q[a] = {'x': 'z', 'z': 'x', 'y': 'y'}[b]
+                elif a in ('north', 'east', 'south', 'west'): q[ROT[a]] = b
+                elif a == 'rotation': q[a] = str((int(b) + 4) % 16)
+                else: q[a] = b
+            p = q
+    except (KeyError, ValueError):
+        return s
     return fmt(n, p)
 
 # ---------------------------------------------------------------- name tables
@@ -69,13 +81,27 @@ FULL_OF_SLAB = {
 for w in WOODS: FULL_OF_SLAB[w] = w + '_planks' if w not in ('crimson', 'warped') else w + '_planks'
 for c in COLORS: FULL_OF_SLAB[c + '_concrete'] = c + '_concrete'
 
-def b(v): return 1 if str(v) == 'true' else 0
+def b(v):
+    """Java writes 'true' or 'false'; callers also pass the result of a comparison (a real bool)."""
+    return 1 if v is True or str(v) == 'true' else 0
+LIGHT_LEVELS = {str(i) for i in range(16)}
 
 def translate(js):
-    """Return (bedrock_name, states) or None (= no block)."""
+    """Return (bedrock_name, states), or None when the block is not copied: air, a block that has no safe Bedrock twin,
+    a modded block, or a damaged state string."""
+    try:
+        return _translate(js)
+    except (KeyError, ValueError):
+        return None
+
+def _translate(js):
     n, p = parse(js)
-    if n in ('air', 'cave_air', 'void_air', 'structure_void'): return None
-    if n == 'light': return ('light_block_%s' % p.get('level', '15'), {})
+    if n in AIR: return None
+    if not VANILLA_NAME.fullmatch(n): return None
+    if n == 'light':
+        level = p.get('level', '15')
+        if level not in LIGHT_LEVELS: return None
+        return ('light_block_%s' % level, {})
     if n.endswith('_wall_sign'):
         wood = n[:-10]
         return ('wall_sign' if wood == 'oak' else n, {'facing_direction': FACE6.get(p.get('facing', 'north'), 2)})
@@ -123,7 +149,9 @@ def translate(js):
         return (n, st)
     # --- fences / gates
     if n.endswith('_fence_gate'):
-        return (RENAME.get(n, n), {'minecraft:cardinal_direction': p.get('facing', 'north'), 'open_bit': b(p.get('open')), 'in_wall_bit': b(p.get('in_wall'))})
+        facing = p.get('facing', 'north')
+        if facing not in DIR4: return None
+        return (RENAME.get(n, n), {'minecraft:cardinal_direction': facing, 'open_bit': b(p.get('open')), 'in_wall_bit': b(p.get('in_wall'))})
     if n.endswith('_fence') and n != 'nether_brick_fence':
         return (n, {'minecraft:connection_' + d: b(p.get(d)) for d in ('north', 'east', 'south', 'west')})
     if n == 'nether_brick_fence':
@@ -137,6 +165,7 @@ def translate(js):
     # --- buttons / plates
     if n.endswith('_button'):
         face = p.get('face', 'wall')
+        if face not in ('floor', 'ceiling', 'wall'): return None
         fd = 1 if face == 'floor' else 0 if face == 'ceiling' else FACE6[p.get('facing', 'north')]
         return (RENAME.get(n, n), {'facing_direction': fd, 'button_pressed_bit': b(p.get('powered'))})
     if n.endswith('_pressure_plate'):
@@ -144,6 +173,7 @@ def translate(js):
     # --- lever
     if n == 'lever':
         face = p.get('face', 'wall'); f = p.get('facing', 'north')
+        if face not in ('floor', 'ceiling', 'wall') or f not in DIR4: return None
         if face == 'wall': d = f
         elif face == 'floor': d = 'up_north_south' if f in ('north', 'south') else 'up_east_west'
         else: d = 'down_north_south' if f in ('north', 'south') else 'down_east_west'
@@ -154,7 +184,9 @@ def translate(js):
     if n.endswith('lightning_rod'): return (n, {'facing_direction': FACE6[p.get('facing', 'up')], 'powered_bit': 0})
     if n == 'chain': return ('iron_chain', {'pillar_axis': p.get('axis', 'y')})
     if n.endswith('_candle') or n == 'candle':
-        return (n, {'candles': int(p.get('candles', '1')) - 1, 'lit': b(p.get('lit'))})
+        count = p.get('candles', '1')
+        if count not in ('1', '2', '3', '4'): return None
+        return (n, {'candles': int(count) - 1, 'lit': b(p.get('lit'))})
     if n.endswith('_leaves'):
         return (RENAME.get(n, n), {'persistent_bit': 1, 'update_bit': 0})
     if n == 'observer': return ('observer', {'facing_direction': FACE6[p.get('facing', 'north')], 'powered_bit': 0})
@@ -169,6 +201,16 @@ def translate(js):
     # --- full blocks
     nm = RENAME.get(n, n)
     return (nm, {})
+
+# Java blocks that translate() answers with a look-alike, not with the same block (see references/translator-table.md).
+# A double slab becomes the full block, which looks the same, so it is not in this list.
+REPLACED = re.compile(r'^(torch|wall_torch|soul_torch|soul_wall_torch|hopper|lectern|campfire|bell|furnace|smoker|blast_furnace|anvil|grindstone|beehive|bee_nest|chiseled_bookshelf|scaffolding|cauldron|water_cauldron|lava_cauldron|sand|gravel|\w+_concrete_powder|mushroom_stem)$')
+
+def replaced(js):
+    """True when translate(js) gives a look-alike instead of the same block (torches, hoppers, gravity blocks, ...)."""
+    name = js.split('[', 1)[0]
+    if name.startswith('minecraft:'): name = name[len('minecraft:'):]
+    return bool(REPLACED.match(name)) and translate(js) is not None
 
 def set_known(names):
     KNOWN.update(n.replace('minecraft:', '') for n in names)

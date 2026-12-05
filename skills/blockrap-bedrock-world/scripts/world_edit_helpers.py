@@ -51,7 +51,7 @@ def drop_block_entities(data, predicate):
 def heightmap_bytes(col_xyz):
     """Data3D heightmap: 256 uint16, index = z*16 + x (z-major!), value = highest non-air y + 1 (0 when empty)."""
     nz = col_xyz != 0
-    topy = 255 - np.argmax(nz[:, ::-1, :], axis=1)
+    topy = (col_xyz.shape[1] - 1) - np.argmax(nz[:, ::-1, :], axis=1)
     top = np.where(nz.any(axis=1), topy + 1, 0)                     # (x, z)
     return top.T.reshape(256).astype('<u2').tobytes()
 
@@ -97,7 +97,7 @@ def write_world_db(db_dir, items):
     os.makedirs(db_dir, exist_ok=True)
     for f in os.listdir(db_dir): os.remove(os.path.join(db_dir, f))
     size, sm, lg, nxt = bdb.write_table(os.path.join(db_dir, '000003.ldb'), sorted(items.items()), seq_start=1, block_size=4096, ctype=4)
-    open(os.path.join(db_dir, '000004.log'), 'wb').close()
+    with open(os.path.join(db_dir, '000004.log'), 'wb'): pass
     bdb.write_manifest(os.path.join(db_dir, 'MANIFEST-000002'), 'leveldb.BytewiseComparator', 4, 5, nxt - 1, [(0, 3, size, sm, lg)])
-    open(os.path.join(db_dir, 'CURRENT'), 'w').write('MANIFEST-000002\n')
+    with open(os.path.join(db_dir, 'CURRENT'), 'w') as f: f.write('MANIFEST-000002\n')
     return size

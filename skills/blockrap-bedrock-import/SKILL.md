@@ -11,35 +11,36 @@ Part of Blockrap. Start with the `blockrap` skill when the request is broad. Jav
 ## Before you start
 
 - **Whose builds are these?** A build keeps its author's rights. Ask whether the user made it or may use and share it, and mention that when the result will be published.
-- **Which file?** Only `.litematic` and `.bp` files are read. Sponge `.schem` and vanilla `.nbt` files are not supported yet: say so, and ask for the build as `.litematic` or `.bp`.
+- **Which file?** Only `.litematic` and `.bp` files are read, and a `.litematic` must hold a single region. Sponge `.schem` and vanilla `.nbt` files are not supported yet: say so, and ask for the build as `.litematic` or `.bp`. A damaged file, or one that claims more than 250 million blocks, stops with a one-line error: report it and ask for a fresh copy. Nothing is written.
+- **Tools.** Reading the files needs Python 3 with numpy, and the PNG sheet needs Pillow. The block translator `j2b.py` uses only the standard library.
 - **Which world?** The target world's own palettes are the only authoritative list of valid block ids. You need the world (or a copy) before you translate.
 - **Back up** the target world before anything is placed in it.
 
 ## Pipeline (the order matters)
 
-1. **Parse** with `scripts/loadstruct.py`: `load_any(path)` returns `(arr[x][y][z] of palette ids, palette strings, meta)`.
+1. **Parse** with `scripts/loadstruct.py`: `load_any(path)` returns `(arr[x][y][z] of palette ids, palette strings, meta)`. It raises `ValueError` with a plain message for a damaged file, a `.litematic` with several regions, or any other extension.
    - `.litematic` is gzip NBT. The palette bit width is `max(2, ceil(log2 n))`. Entries are packed contiguously across 64-bit longs (they span), in the index order `(y*|sz|+z)*|sx|+x`. A negative region size still starts at the minimum corner: there is no mirroring.
    - Axiom `.bp` starts with the magic `0A E5 BB 36`, then a big-endian u32 header length and a Java-NBT header (`Name`, `BlockCount`, `ThumbnailYaw`, ...), then a big-endian u32 and a PNG thumbnail, then a big-endian u32 and a gzip payload. The payload is NBT `{DataVersion, BlockRegion:[16-cube sections with X, Y, Z, palette and data], BlockEntities, Entities}`. Section data is the vanilla paletted container: bits of at least 4, **not** spanning, YZX order. `structure_void` means "no block".
-2. **Analyse before you place** with `python scripts/analyze_structure.py FILE --png sheet.png`: content bounding box, y range, fidelity percentage, solidity of the six faces, and north, south, west and east elevations. Low face solidity means an open cut-away face. Identical north and south elevations mean symmetry, so rotation does not matter. Look at the PNG.
-3. **Translate** with `scripts/j2b.py`. Call `set_known(names_in_target_world)` first, then `translate(java_state_string)`, which returns `(bedrock_name, states)` or `None`. Build entries by cloning an existing palette entry of the same family and changing the state values (see `blockrap-bedrock-world`).
+2. **Analyse before you place** with `python scripts/analyze_structure.py FILE --png sheet.png`: content bounding box, y range, fidelity (exact, replaced by look-alikes, skipped), solidity of the six faces, and north, south, west and east elevations. Low face solidity means an open cut-away face. Identical north and south elevations mean symmetry, so rotation does not matter. Look at the PNG.
+3. **Translate** with `scripts/j2b.py`. Call `set_known(names_in_target_world)` first, then `translate(java_state_string)`, which returns `(bedrock_name, states)` or `None`. `None` also means a modded block (another namespace) or a damaged state: it is skipped, never guessed. Build entries by cloning an existing palette entry of the same family and changing the state values (see `blockrap-bedrock-world`).
 4. **Rotate** with `j2b.rotate(state, k)` for the palette, and with `arr[:, :, ::-1].transpose(2, 1, 0)` for the array, once per clockwise quarter turn.
 5. **Place as an anchor.** Reserve the content bounding box plus a margin of 3 in an ownership map first, build everything else around it, and paste the structure last (only non-air source voxels overwrite). Keep a `STRUCT_MASK`. A cut-away such as a cave needs its whole box carved to air first (non-structure voxels only), or the cave fills with terrain.
-6. **Verify.** (a) A fidelity table per structure: blocks reproduced out of source blocks. (b) No non-structure block inside any anchor's box above the terrain. (c) The elevations of the placed result. (d) The y range fits the build height of the target dimension.
+6. **Verify.** (a) A fidelity table per structure: blocks reproduced exactly, replaced by look-alikes and skipped, out of the source blocks. (b) No non-structure block inside any anchor's box above the terrain. (c) The elevations of the placed result. (d) The y range fits the build height of the target dimension.
 
 ## Verified semantics
 
 Details are in `references/verified-semantics.md`. They were checked during development against real builds.
 
-- **Stairs.** Java `facing` equals Bedrock `weirdo_direction`, which names the direction the stair climbs toward: east 0, west 1, south 2, north 3. Corner handedness is the same (`minecraft:corner` inner and outer, left and right, follows the Java rule). No contradiction was found in about 4,000 real stairs.
+- **Stairs.** Java `facing` equals Bedrock `weirdo_direction`, which names the direction the stair climbs toward: east 0, west 1, south 2, north 3. Corner handedness is the same (`minecraft:corner` inner and outer, left and right, follows the Java rule). No contradiction was found in about 4,000 real stairs. `half=top` (stairs and trapdoors) sets `upside_down_bit` to 1: this follows the Bedrock state schema and is unit-tested, but it has not been compared with real upside-down stairs in a world.
 - **Trapdoors.** `direction` is east 0, west 1, south 2, north 3 from the Java facing. An open trapdoor sits on the side opposite the Java facing.
-- **Wall torches.** `torch_facing_direction` is the side that holds the supporting block. **Ladders, wall signs, buttons:** `facing_direction` is the direction faced, away from the wall: down 0, up 1, north 2, south 3, west 4, east 5.
+- **Wall torches.** `torch_facing_direction` is the side that holds the supporting block. **Ladders, wall signs, buttons:** `facing_direction` is the direction faced, away from the wall: down 0, up 1, north 2, south 3, west 4, east 5. These are the Bedrock facts, for when you write palette entries yourself: `j2b.translate` replaces torches and skips ladders (see the table below).
 - **Slabs.** `minecraft:vertical_half`. A Java `double` slab has no Bedrock slab id: map it to the full block.
 - **Walls, fences, panes, bars** carry explicit connection states in recent Bedrock. Java already gives north, east, south and west, so copy them.
 - **Names differ.** Oak special ids (`trapdoor`, `fence_gate`, `wooden_button`, `wall_sign`), `cobblestone_stairs` to `stone_stairs`, `stone_stairs` to `normal_stone_stairs`, `bricks` to `brick_block`, `end_stone_bricks` to `end_bricks`, `chain` to `iron_chain`, `light` to `light_block_N`.
 
 ## What cannot be copied
 
-Say so; do not hide it. Block-entity data (banner patterns, sign text, heads, chest contents), entities (armor stands, frames, paintings), vines, dripleaf and cave vines, doors (the state schema is unverified) and water. Replace gravity blocks (sand, gravel, concrete powder) with solid equivalents. Give the user the skipped list and the percentage reproduced for every build.
+Say so; do not hide it. Block-entity data (banner patterns, sign text, heads, chest contents), entities (armor stands, frames, paintings), vines, dripleaf and cave vines, doors (the state schema is unverified) and water. Replace gravity blocks (sand, gravel, concrete powder) with solid equivalents. Give the user three numbers for every build: the share reproduced exactly, the share replaced by look-alikes, and the skipped list. `references/translator-table.md` lists exactly which blocks `j2b.translate` replaces and which it skips; its tables are checked against the code by the tests.
 
 ## Placement rules
 

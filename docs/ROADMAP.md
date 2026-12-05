@@ -4,7 +4,7 @@ What the suite covers today, what could come next, and how to ask for a skill. T
 
 ## Where the project is
 
-Blockrap is an alpha (0.1.0) suite of eleven skills for Claude, with a small Python toolkit behind some of them. The toolkit has unit tests. **No generated pack has been run inside the game yet**: see [COMPATIBILITY](COMPATIBILITY.md) and the [verification log](VERIFIED.md).
+Blockrap is an alpha (0.1.0) suite of eleven skills for Claude, with a small Python toolkit behind some of them. The toolkit has unit tests, and so do most of the scripts inside the Bedrock skills (on files that the tests write themselves). **No generated pack has been run inside the game yet, and the scripts have not been tried on files from the real tools or on real worlds**: see [COMPATIBILITY](COMPATIBILITY.md) and the [verification log](VERIFIED.md).
 
 ## Covered today
 
@@ -13,10 +13,10 @@ Blockrap is an alpha (0.1.0) suite of eleven skills for Claude, with a small Pyt
 | Front door and shared workflow | `blockrap` | Routing and links checked by the repository tests |
 | Structures from JSON blueprints, Java and Bedrock | `blockrap-design`, `blockrap-build` | Toolkit tested by unit tests, not run in the game |
 | Live building in a Java world | `blockrap-live` | Tested against a fake server only |
-| Large or picture-driven Bedrock builds | `blockrap-bedrock-architect` | Its self-test passes, not run in the game |
-| Bedrock add-ons: build, fix, merge, tune | `blockrap-bedrock-addon` | Checked for structure, not run in the game |
-| Bedrock worlds and command blocks | `blockrap-bedrock-world`, `blockrap-bedrock-commandblocks`, `blockrap-bedrock-city` | Checked for structure, not run in the game |
-| Importing Java builds into Bedrock | `blockrap-bedrock-import` | Checked for structure, not run in the game |
+| Large or picture-driven Bedrock builds | `blockrap-bedrock-architect` | Its self-test runs in CI (with numpy, Pillow and scipy), not run in the game |
+| Bedrock add-ons: build, fix, merge, tune | `blockrap-bedrock-addon` | Skill text checked for structure; its two scripts have no unit tests yet; not run in the game |
+| Bedrock worlds and command blocks | `blockrap-bedrock-world`, `blockrap-bedrock-commandblocks`, `blockrap-bedrock-city` | Scripts unit-tested on worlds and files the tests build; skill text checked for structure; not run in the game or on a real world |
+| Importing Java builds into Bedrock | `blockrap-bedrock-import` | Scripts unit-tested on `.litematic` and `.bp` files the tests build; skill text checked for structure; not tried on files from Litematica or Axiom, not run in the game |
 | Safety check for third-party skills | `blockrap-audit` | Toolkit tested by unit tests |
 
 ## Ideas for what comes next

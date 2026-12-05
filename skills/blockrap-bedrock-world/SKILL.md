@@ -37,7 +37,7 @@ Work on a copy, and keep the untouched original as the baseline. The goal of eve
 
 ## Editing recipes
 
-All of them are in `scripts/world_edit_helpers.py` and are tested.
+All of them are in `scripts/world_edit_helpers.py` and are covered by unit tests. They need numpy. `bdb.py`, `inspect_world.py` and `verify_world_db.py` need only Python 3.
 
 | Goal | Function |
 |---|---|

@@ -27,12 +27,15 @@ A skill repository for Claude. Today it teaches Claude to build in Minecraft, an
 | D15 | The documentation tests cover every skill page. | A skill is only as trustworthy as the commands, paths and examples in it, so they are checked like the code. |
 | D16 | Skills with overlapping subjects name each other in their descriptions, the hub routes a multi-skill request in a fixed order, and no description or page promises a file type or a feature that no skill handles. | A fresh agent that had only the descriptions chose the wrong skill for lag, for RCON setup and for `.schem` files. Tests now protect each of those routes. |
 
-Decisions D8 to D12 were taken on 2 December 2026, D13 to D15 on 3 December 2026, and D16 on 4 December 2026.
+| D17 | The scripts inside the Bedrock skills get unit tests like the toolkit. A separate CI job installs the packages they need (numpy, Pillow and scipy, pinned), so the tests that need those packages run there. Where such a package is missing on a developer's machine, those tests skip and say why. | Before this, those scripts had no tests. Writing them found real bugs: upside-down stairs, top-half trapdoors and hanging dripstone were translated as if they were normal; loaders crashed with unhelpful errors or used too much memory on damaged or oversized files; and a command-block gate used the wrong position for negative coordinates. |
+
+Decisions D8 to D12 were taken on 2 December 2026, D13 to D15 on 3 December 2026, D16 on 4 December 2026, and D17 on 5 December 2026.
 
 ## Done
 
 - The toolkit: blueprint format, geometry, command generation, Java and Bedrock packs, RCON client, audit scanner. Unit tests for all of it, and tests that check the documentation against the code.
 - Eleven skills, with a front-door skill that has workflows, a toolkit guide and an extension guide, and hand-offs that link every skill to the others.
+- Unit tests for the scripts inside the Bedrock skills (import, world, command blocks, city, and the self-test of the architect skill). They run on files that the tests write themselves, and a separate CI job runs the tests that need numpy, Pillow and scipy.
 - Plugin and marketplace files, checked with `claude plugin validate`.
 - English and Arabic README, with the real output of the tool shown and tested.
 - Tests on Linux, Windows and macOS in GitHub Actions, and a check that nothing was copied from the reviewed material.
@@ -40,8 +43,9 @@ Decisions D8 to D12 were taken on 2 December 2026, D13 to D15 on 3 December 2026
 ## Next
 
 1. Run the three examples in the game on Java and on Bedrock, and record the results in the [verification log](VERIFIED.md).
-2. Choose the next skills from the [roadmap](ROADMAP.md) and write them, one at a time, each with its own checks.
-3. Try the suite on many real requests, and fix the skills where Claude gets it wrong.
+2. Try the import and world scripts on files made by the real tools (Litematica, Axiom) and on real Bedrock worlds, and write down what differs from the files the tests build.
+3. Choose the next skills from the [roadmap](ROADMAP.md) and write them, one at a time, each with its own checks.
+4. Try the suite on many real requests, and fix the skills where Claude gets it wrong.
 
 ## How a change is checked
 

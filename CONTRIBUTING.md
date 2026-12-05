@@ -25,7 +25,7 @@ You do not need to ask first. Open a pull request, or comment on an issue to say
 
 ## Set up
 
-You need Python 3.9 or newer. There is nothing else to install.
+You need Python 3.9 or newer. The toolkit and most tests need nothing else. The tests of the scripts inside the Bedrock skills use numpy, Pillow and scipy when they are installed (`python3 -m pip install numpy pillow scipy`), and skip with a message when they are not. The `scripts` job in GitHub Actions installs them, so every pull request is checked with them.
 
 ```bash
 git clone https://github.com/jindox/blockrap
@@ -69,6 +69,13 @@ Then register it, so that the suite stays one product and not a pile of folders:
 - Tag JSON examples: `json blockrap-steps` for a list of steps, `json blockrap-palette` for a palette, or a full blueprint with a `"schema"` key.
 - Numbers in the blueprint reference must match the constants in the code. The tests compare them.
 - Arabic pages: put the text in `<div dir="rtl" lang="ar">` blocks and keep code blocks outside them, so code stays left-to-right.
+
+## Writing tests
+
+- Build the files a test needs inside the test. Do not commit world files, structure files or screenshots.
+- Make a test fail for the right reason: assert the message or the value that names the problem, not only that something was raised.
+- A test class that compares long lists should extend `QuickFailureCase` from `tests/quickfail.py`. With a plain `unittest.TestCase`, a failed comparison of a long list can take a minute to explain, and the run looks like a hang.
+- A test that needs numpy or Pillow must skip with a clear message when the package is missing, and must fail instead when `BLOCKRAP_REQUIRE_NUMPY=1` or `BLOCKRAP_REQUIRE_PILLOW=1` is set (the `scripts` job sets both).
 
 ## Reporting what you saw in the game
 

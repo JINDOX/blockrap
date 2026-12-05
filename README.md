@@ -10,10 +10,10 @@
 - **Checked, not improvised.** A build starts as a small JSON blueprint that code validates and compiles into plain `fill` and `setblock` commands that you can read. No typos in hundreds of hand-typed commands, and no block names from the wrong edition.
 - **Both editions.** Java datapacks and Bedrock behavior packs from one blueprint, plus skills for Bedrock add-ons, worlds and command blocks.
 - **Safe by design.** A blueprint is data and never runs. Live building is localhost-only, with a dry run first. The `blockrap-audit` skill checks third-party skills before you install them.
-- **Plain Python.** Standard library only, Python 3.9 to 3.13, tested on Linux, Windows and macOS by GitHub Actions.
+- **Plain Python.** The toolkit uses only the standard library, runs on Python 3.9 to 3.13, and is tested on Linux, Windows and macOS by GitHub Actions. A few scripts inside the Bedrock skills need numpy or Pillow, and each skill page says so.
 - **Easy to join.** Small first issues and a ten-minute path to a first contribution: see [CONTRIBUTING](CONTRIBUTING.md).
 
-> **Status: alpha (0.1.0).** The toolkit has a full unit-test suite and passes it on Python 3.9 to 3.13. The packs it writes have **not been run inside the game yet**, and the skills have been checked for structure but not tested on a wide range of real requests. [What is verified, and what is not](docs/COMPATIBILITY.md).
+> **Status: alpha (0.1.0).** The toolkit has a full unit-test suite and passes it on Python 3.9 to 3.13, and most scripts inside the Bedrock skills have unit tests too. The packs it writes have **not been run inside the game yet**, the scripts have not been tried on files from the real tools or on real worlds, and the skills have been checked for structure but not tested on a wide range of real requests. [What is verified, and what is not](docs/COMPATIBILITY.md).
 >
 > **Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.** See [LEGAL](docs/LEGAL.md).
 >

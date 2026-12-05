@@ -19,6 +19,10 @@ def crc32c(data, crc=0):
 def mask_crc(c):
     return ((((c >> 15) | (c << 17)) & 0xFFFFFFFF) + 0xA282EAD8) & 0xFFFFFFFF
 
+def read_file(path, mode='rb'):
+    with open(path, mode) as f:
+        return f.read()
+
 def varint(buf, pos):
     r = 0; s = 0
     while True:
@@ -87,7 +91,7 @@ def read_block(buf, off, size, stats=None):
 
 def read_ldb(path, stats=None):
     """yield (user_key, seq, vtype, value)"""
-    buf = open(path, 'rb').read()
+    buf = read_file(path)
     foot = buf[-48:]
     assert struct.unpack('<Q', foot[-8:])[0] == MAGIC, "bad magic"
     p = 0
@@ -100,7 +104,7 @@ def read_ldb(path, stats=None):
             yield ik[:-8], t >> 8, t & 0xFF, v
 
 def read_log_records(path):
-    data = open(path, 'rb').read()
+    data = read_file(path)
     pos = 0; B = 32768; rec = b''
     while pos + 7 <= len(data):
         left = B - (pos % B)
@@ -156,7 +160,7 @@ def read_manifest(path):
 def load_db(path, verbose=False):
     """Return dict user_key -> value (latest sequence wins, deletions removed)."""
     man = None
-    cur = open(os.path.join(path, 'CURRENT')).read().strip()
+    cur = read_file(os.path.join(path, 'CURRENT'), 'r').strip()
     man = read_manifest(os.path.join(path, cur))
     best = {}  # key -> (seq, type, value)
     def feed(k, seq, t, v):
@@ -293,7 +297,8 @@ def write_manifest(path, comparator, log_number, next_file, last_seq, files):
         out += _log_record(chunk, rt)
         first = False
         if last: break
-    open(path, 'wb').write(out)
+    with open(path, 'wb') as f:
+        f.write(out)
 
 # ------------------------------------------------------------------ NBT (Bedrock little-endian)
 class NBTReader:
@@ -474,7 +479,7 @@ def pal_name(p):
 
 def verify_ldb(path):
     """Full structural check of a table: footer magic, every block CRC32C, index ordering, key ordering. Returns (blocks, entries)."""
-    buf = open(path, 'rb').read()
+    buf = read_file(path)
     assert struct.unpack('<Q', buf[-8:])[0] == MAGIC, 'bad magic'
     foot = buf[-48:]; p = 0
     mo, p = varint(foot, p); ms, p = varint(foot, p); io_, p = varint(foot, p); is_, p = varint(foot, p)
