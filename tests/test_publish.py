@@ -306,9 +306,10 @@ class MainTests(PublishCase):
     def test_nothing_from_the_global_git_setup_gets_into_the_repository(self):
         real_home = self.tmp / "real-home"
         real_home.mkdir()
+        # forward slashes: in a git config file a backslash starts an escape, so a Windows path would not parse
         (real_home / ".gitconfig").write_text(
             "[user]\n\tname = Real Person\n\temail = %s\n[commit]\n\tgpgsign = true\n"
-            "[core]\n\thooksPath = %s\n[init]\n\tdefaultBranch = trunk\n" % (REAL_EMAIL, self.tmp / "other-hooks"),
+            "[core]\n\thooksPath = %s\n[init]\n\tdefaultBranch = trunk\n" % (REAL_EMAIL, (self.tmp / "other-hooks").as_posix()),
             encoding="utf-8")
         leaking = {"HOME": str(real_home), "USERPROFILE": str(real_home), "XDG_CONFIG_HOME": str(real_home),
                    "GIT_AUTHOR_NAME": "Real Person", "GIT_AUTHOR_EMAIL": REAL_EMAIL,
