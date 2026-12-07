@@ -30,14 +30,15 @@ BLOCK_AT = "medium"
 TEMPLATE_NAME = ".privacy-terms.example"
 
 #: A GitHub no-reply address, with or without the numeric id: 12345+name@users.noreply.github.com
+#: (\Z, not $: a dollar sign would also accept an address that is followed by a line break.)
 NOREPLY = re.compile(
-    r"^(?:[0-9]+\+)?[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?@users\.noreply\.github\.com$", re.IGNORECASE)
+    r"^(?:[0-9]+\+)?[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?@users\.noreply\.github\.com\Z", re.IGNORECASE)
 #: The numeric form: 12345+name@users.noreply.github.com. It keeps working when the username changes.
 ID_NOREPLY = re.compile(
-    r"^[0-9]+\+[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?@users\.noreply\.github\.com$", re.IGNORECASE)
+    r"^[0-9]+\+[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?@users\.noreply\.github\.com\Z", re.IGNORECASE)
 #: Addresses that may appear in a public commit message.
 SAFE_EMAIL = re.compile(
-    r"^(?:(?:[0-9]+\+)?[A-Za-z0-9-]{1,39}@users\.noreply\.github\.com|noreply@anthropic\.com)$", re.IGNORECASE)
+    r"^(?:(?:[0-9]+\+)?[A-Za-z0-9-]{1,39}@users\.noreply\.github\.com|noreply@anthropic\.com)\Z", re.IGNORECASE)
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")
 #: Links to a private AI conversation. They tie a public repository to a private session.
 AI_CHAT_LINK = re.compile(r"(?i)\b(?:claude\.ai|chatgpt\.com|chat\.openai\.com|gemini\.google\.com)/\S*")
@@ -215,12 +216,20 @@ def check_identity(cwd: Path, env: Optional[Dict[str, str]]) -> List[str]:
     return problems
 
 
+#: git removes this line, and everything below it, from a message (below it "git commit -v" shows the diff).
+SCISSORS = "# ------------------------ >8 ------------------------"
+
+
 def check_message(text: str, deny: Sequence[Tuple[int, "re.Pattern[str]"]]) -> List[str]:
-    """Problems in a commit message: private terms, e-mail addresses and links to a private AI chat."""
+    """Problems in a commit message: private terms, e-mail addresses and links to a private AI chat.
+
+    Lines that start with # are checked too. git removes them only when the message is written in an editor;
+    with -m or -F (and in scripts/publish.py) they stay in the history.
+    """
     problems: List[str] = []
     for number, line in enumerate(text.splitlines(), 1):
-        if line.startswith("#"):  # comment lines are removed by git
-            continue
+        if line.rstrip() == SCISSORS:
+            break
         for n, rx in deny:
             if rx.search(line):
                 problems.append("line %d of the message contains private term #%d" % (number, n))

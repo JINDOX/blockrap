@@ -56,13 +56,15 @@ def remote_url(owner: str, repo: str) -> str:
 def run_project_checks(root: Path) -> List[str]:
     """The unit tests and the skill checks. Returns the problems (an empty list means all passed)."""
     env = dict(os.environ)
+    # -I makes Python ignore PYTHON* variables, so -B is what stops these two programs from leaving __pycache__
+    # folders in the project (the skill checks refuse one inside skills/). The variable is for programs they start.
     env["PYTHONDONTWRITEBYTECODE"] = "1"
     steps = (("the unit tests", ["-m", "unittest", "discover", "-s", "tests", "-t", "."]),
              ("the skill checks", ["tools/check_skills.py"]))
     problems: List[str] = []
     for label, argv in steps:
         try:
-            proc = subprocess.run([sys.executable, "-I"] + argv, cwd=str(root), env=env, capture_output=True,
+            proc = subprocess.run([sys.executable, "-I", "-B"] + argv, cwd=str(root), env=env, capture_output=True,
                                   text=True, encoding="utf-8", errors="replace", timeout=CHECK_TIMEOUT)
         except subprocess.TimeoutExpired:
             problems.append("%s took longer than %d seconds" % (label, CHECK_TIMEOUT))

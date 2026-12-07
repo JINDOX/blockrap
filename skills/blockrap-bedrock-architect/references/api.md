@@ -246,4 +246,3 @@ plane='floor': lying flat, top of the image = north. depth>1 extrudes it. Transp
 
 ### `relief(path, width=64, height=None, max_height=24, palette='natural', base=1, invert=False, dither=False, name='relief', fill_below='same')`
 Brightness -> height, colour -> block. fill_below: 'same' (solid column of the top block) or a block spec.
-

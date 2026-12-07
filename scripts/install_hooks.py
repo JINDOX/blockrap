@@ -85,7 +85,7 @@ def main(argv: Optional[Sequence[str]] = None, root: Optional[Path] = None) -> i
         return _fail("This project folder is inside another git repository, so the hooks would be installed "
                      "there. Run git init in the project folder first, or move the project.")
     configured = git(["config", "--get", "core.hooksPath"], root, check=False)
-    if configured.returncode == 0 and configured.stdout.strip():
+    if configured.returncode == 0:  # also when the value is empty: git then runs no hooks at all
         return _fail("git is set to use a custom hooks folder (core.hooksPath), so hooks in .git/hooks would "
                      "never run. Unset it with: git config --unset core.hooksPath")
 

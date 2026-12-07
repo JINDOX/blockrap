@@ -45,8 +45,9 @@ Before you open a pull request, all three checks must pass. Keep your code worki
 | `skills/` | Eleven skills for AI assistants. Start with `blockrap`, the front door that routes a request to the right skill |
 | `.claude-plugin/` | The plugin and marketplace files that let Claude Code install the skills |
 | `examples/` | Three blueprints, and `community/` with blueprints from other people |
-| `tests/` | Unit tests, including tests that check the documentation |
+| `tests/` | Unit tests, including tests that check the documentation, the scripts, and the repository itself (`test_repo.py`) |
 | `tools/` | `check_skills.py` (skill structure) and `similarity.py` (copied-text finder) |
+| `scripts/` | Maintainer scripts: the privacy hooks (`install_hooks.py`, `precommit.py`), the first publish (`publish.py`), the skill packer (`package_skills.py`), and the code they share (`_common.py`). They use only the Python standard library |
 | `docs/` | Plan, roadmap, audit notes, provenance, compatibility, in-game verification log, translation guide, privacy and legal pages |
 
 ## Adding a blueprint operation
@@ -76,6 +77,10 @@ Then register it, so that the suite stays one product and not a pile of folders:
 - Make a test fail for the right reason: assert the message or the value that names the problem, not only that something was raised.
 - A test class that compares long lists should extend `QuickFailureCase` from `tests/quickfail.py`. With a plain `unittest.TestCase`, a failed comparison of a long list can take a minute to explain, and the run looks like a hang.
 - A test that needs numpy or Pillow must skip with a clear message when the package is missing, and must fail instead when `BLOCKRAP_REQUIRE_NUMPY=1` or `BLOCKRAP_REQUIRE_PILLOW=1` is set (the `scripts` job sets both).
+- A test that runs git extends `GitCase` from `tests/scripthelp.py`. It gives every test its own folder, repository and home folder, and keeps your own git settings out, so the result is the same on every computer.
+- Write a sample email address at an `example` domain (`name@example.com`), or build it while the test runs, as `tests/scripthelp.py` does. `tests/test_repo.py` fails when any tracked file holds another address.
+- When a document, a hook or git itself relies on a value (the name of an environment variable, the marker line in a hook, the scissors line of git), write the value out in full in a test as well. A test that only reads the constant from the code cannot notice when the constant changes.
+- `tests/test_repo.py` checks the repository itself: which files are tracked, hidden characters, trailing spaces, file sizes, and whether the documents agree with the code and with the CI workflow. Its messages name the file and the rule.
 
 ## Reporting what you saw in the game
 
