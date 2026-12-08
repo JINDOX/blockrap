@@ -15,7 +15,7 @@ from unittest import mock
 
 from scripts import _common as common
 from tests.quickfail import QuickFailureCase
-from tests.scripthelp import HAVE_GIT, NOREPLY, REAL_EMAIL, ROOT, GitCase
+from tests.scripthelp import GIT_VERSION, HAVE_GIT, NOREPLY, REAL_EMAIL, ROOT, GitCase
 
 needs_git = unittest.skipUnless(HAVE_GIT, "git is not installed")
 TERM = "zorbo"
@@ -254,7 +254,31 @@ class EnvironmentTests(GitCase):
         caller = {"GIT_AUTHOR_EMAIL": REAL_EMAIL, "GIT_DIR": "/elsewhere", "GIT_SSH_COMMAND": "ssh -i key"}
         with mock.patch.dict(os.environ, caller):
             env = common.isolated_env(self.home)
-        self.assertEqual(sorted(k for k in env if k.startswith("GIT_")), ["GIT_CONFIG_NOSYSTEM", "GIT_TERMINAL_PROMPT"])
+        self.assertEqual(sorted(k for k in env if k.startswith("GIT_")),
+                         ["GIT_CONFIG_COUNT", "GIT_CONFIG_KEY_0", "GIT_CONFIG_KEY_1", "GIT_CONFIG_NOSYSTEM",
+                          "GIT_CONFIG_VALUE_0", "GIT_CONFIG_VALUE_1", "GIT_TERMINAL_PROMPT"])
+
+    def test_the_isolated_environment_switches_off_the_background_work_of_git(self):
+        # after "git commit", git starts "git maintenance run --auto" in the background; it holds a lock file in
+        # the repository for a moment, and a folder that is removed at that moment cannot be removed
+        env = common.isolated_env(self.home)
+        self.assertEqual(env["GIT_CONFIG_COUNT"], "2")
+        settings = {env["GIT_CONFIG_KEY_0"]: env["GIT_CONFIG_VALUE_0"], env["GIT_CONFIG_KEY_1"]: env["GIT_CONFIG_VALUE_1"]}
+        self.assertEqual(settings, {"maintenance.auto": "false", "gc.auto": "0"})
+
+    @unittest.skipUnless(GIT_VERSION >= (2, 31), "git reads settings from the environment since version 2.31")
+    def test_git_reads_those_settings_from_the_isolated_environment(self):
+        repo = self.make_repo()
+        self.assertEqual(self.git(repo, "config", "--get", "maintenance.auto").stdout.strip(), "false")
+        self.assertEqual(self.git(repo, "config", "--get", "gc.auto").stdout.strip(), "0")
+
+    @unittest.skipUnless(GIT_VERSION >= (2, 31), "git reads settings from the environment since version 2.31")
+    def test_a_commit_starts_no_maintenance_in_the_background(self):
+        # without the two settings, git 2.43 traces "git maintenance run --auto --quiet" after every commit
+        repo = self.make_repo()
+        self.stage(repo, {"a.txt": "x"})
+        done = common.git(["commit", "-q", "-m", "x"], repo, dict(self.env, GIT_TRACE="1"))
+        self.assertNotIn("maintenance", done.stderr)
 
     def test_the_isolated_environment_keeps_the_other_variables(self):
         with mock.patch.dict(os.environ, {"PATH": "/some/bin", "BLOCKRAP_TEST_VALUE": "kept"}):
@@ -386,6 +410,23 @@ class RemoveTreeTests(GitCase):
         common._retry_writable(calls.append, str(target), None)
         self.assertEqual(calls, [str(target)])
         self.assertTrue(os.stat(str(target)).st_mode & stat.S_IWRITE)
+
+    def test_the_retry_does_nothing_for_a_path_that_is_gone(self):
+        # a program that was still running in the folder can remove a file while the folder is being removed
+        calls = []
+        common._retry_writable(calls.append, str(self.tmp / "gone.txt"), None)
+        self.assertEqual(calls, [])
+
+    @unittest.skipIf(os.name == "nt", "Windows has no owner permission bits for folders")
+    def test_the_retry_gives_a_folder_the_right_to_be_read_and_entered(self):
+        # a folder that can only be written cannot be listed, so rmtree could not empty it
+        folder = self.tmp / "closed"
+        folder.mkdir()
+        os.chmod(str(folder), stat.S_IREAD)
+        calls = []
+        common._retry_writable(calls.append, str(folder), None)
+        self.assertEqual(calls, [str(folder)])
+        self.assertEqual(stat.S_IMODE(os.stat(str(folder)).st_mode) & stat.S_IRWXU, stat.S_IRWXU)
 
     @needs_git
     def test_a_repository_with_read_only_objects_is_removed(self):

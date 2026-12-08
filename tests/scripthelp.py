@@ -4,6 +4,7 @@ from __future__ import annotations
 import contextlib
 import io
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -16,6 +17,21 @@ from tests.quickfail import QuickFailureCase
 
 ROOT = Path(__file__).resolve().parent.parent
 HAVE_GIT = shutil.which("git") is not None
+
+
+def _git_version() -> Tuple[int, int]:
+    """The (major, minor) version of the installed git, or (0, 0) when git is missing or says something else."""
+    if not HAVE_GIT:
+        return (0, 0)
+    try:
+        said = subprocess.run(["git", "--version"], capture_output=True, text=True, timeout=60).stdout
+    except (OSError, subprocess.SubprocessError):
+        return (0, 0)
+    found = re.search(r"(\d+)\.(\d+)", said)
+    return (int(found.group(1)), int(found.group(2))) if found else (0, 0)
+
+
+GIT_VERSION = _git_version()
 NOREPLY = "12345+example-user@users.noreply.github.com"
 REAL_EMAIL = "real.person@example.com"
 # A personal-looking address that is not at an example domain. It is put together at run time, so that no such

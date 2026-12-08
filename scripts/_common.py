@@ -62,11 +62,19 @@ def isolated_env(home: Path) -> Dict[str, str]:
     No global or system configuration is read, so an identity, a signing key, a hooks folder or a
     template folder from the person's own setup cannot leak into the new repository. All GIT_*
     variables are dropped, including GIT_AUTHOR_EMAIL.
+
+    Background work is switched off as well. After "git commit", git starts "git maintenance run --auto" in the
+    background, and that takes a lock file inside the repository for a moment. A temporary folder that is removed
+    at that moment cannot be removed. (git 2.31 and newer read the two settings from the environment; an older
+    git ignores them.)
     """
     env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
     where = str(home)
     env.update({"HOME": where, "USERPROFILE": where, "XDG_CONFIG_HOME": where,
-                "GIT_CONFIG_NOSYSTEM": "1", "GIT_TERMINAL_PROMPT": "0"})
+                "GIT_CONFIG_NOSYSTEM": "1", "GIT_TERMINAL_PROMPT": "0",
+                "GIT_CONFIG_COUNT": "2",
+                "GIT_CONFIG_KEY_0": "maintenance.auto", "GIT_CONFIG_VALUE_0": "false",
+                "GIT_CONFIG_KEY_1": "gc.auto", "GIT_CONFIG_VALUE_1": "0"})
     return env
 
 
@@ -109,7 +117,12 @@ def process_env(env: Dict[str, str]) -> Iterator[None]:
 
 
 def _retry_writable(function, target, _error) -> None:  # type: ignore[no-untyped-def]
-    os.chmod(target, stat.S_IWRITE)  # git makes its object files read-only, which Windows will not delete
+    """Called by shutil.rmtree for a path it could not remove: make the path writable and try once more."""
+    if not os.path.lexists(target):
+        return  # it is gone already, for example removed by a program that was still running in the folder
+    # git makes its object files read-only, which Windows will not delete. A folder also needs the right to be
+    # read and entered, or rmtree cannot list what is in it.
+    os.chmod(target, stat.S_IRWXU if os.path.isdir(target) else stat.S_IWRITE)
     function(target)
 
 
