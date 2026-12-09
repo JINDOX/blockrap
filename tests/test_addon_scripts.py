@@ -528,8 +528,11 @@ class ScriptTests(AddonCase):
         def backwards_listdir(path):
             return sorted(real_listdir(path), reverse=True)
 
-        def backwards_walk(top):
-            for folder, dirs, files in real_walk(top):
+        def backwards_walk(top, topdown=True, **options):
+            if not topdown:  # shutil.rmtree walks bottom-up on Windows: leave that alone
+                yield from real_walk(top, topdown=topdown, **options)
+                return
+            for folder, dirs, files in real_walk(top, **options):
                 dirs.sort(reverse=True)
                 yield folder, dirs, sorted(files, reverse=True)
         with mock.patch.object(check_pack_merge.os, "listdir", backwards_listdir), \
@@ -904,9 +907,9 @@ class InventoryTests(AddonCase):
         world = World(self.tmp / ("packs%d" % size))
         base = world.pack("", "p", BP)
         manifest = base / "manifest.json"
-        text = manifest.read_text(encoding="utf-8")
-        self.assertLessEqual(len(text), size)
-        manifest.write_text(text + " " * (size - len(text)), encoding="utf-8")
+        raw = manifest.read_bytes()  # bytes, because a text write turns every new line into two bytes on Windows
+        self.assertLessEqual(len(raw), size)
+        manifest.write_bytes(raw + b" " * (size - len(raw)))
         self.assertEqual(manifest.stat().st_size, size)
         return world.root
 
