@@ -840,7 +840,10 @@ class PushTests(PublishCase):
                                               encoding="utf-8")
 
     def push(self, deny=()):
+        # Every setting that decides which git configuration is read is fixed here, so that the caller's
+        # environment (GIT_CONFIG_GLOBAL, GIT_CONFIG_COUNT) cannot hide the .gitconfig written by set_remote_base.
         settings = {"HOME": str(self.home), "USERPROFILE": str(self.home), "XDG_CONFIG_HOME": str(self.home),
+                    "GIT_CONFIG_GLOBAL": str(self.home / ".gitconfig"), "GIT_CONFIG_COUNT": "0",
                     "GIT_CONFIG_NOSYSTEM": "1", "GIT_TERMINAL_PROMPT": "0"}
         with mock.patch.dict(os.environ, settings):
             return capture(publish.push, self.project, OWNER, REPO, list(deny))
@@ -848,6 +851,18 @@ class PushTests(PublishCase):
     def test_the_commit_arrives_in_the_remote_repository(self):
         self.set_remote_base(self.remotes)
         code, out, err = self.push()
+        self.assertEqual((code, out), (0, ""))
+        sent = self.git(self.bare, "rev-parse", "--verify", "refs/heads/main").stdout.strip()
+        self.assertEqual(sent, self.read(self.project, "rev-parse", "HEAD"))
+
+    def test_git_settings_in_the_callers_environment_do_not_change_the_result(self):
+        # A contributor may export GIT_CONFIG_GLOBAL to isolate git, or the machine may add settings with
+        # GIT_CONFIG_COUNT. Neither may hide the rewrite of the address that this class sets up.
+        self.set_remote_base(self.remotes)
+        hostile = {"GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_COUNT": "1",
+                   "GIT_CONFIG_KEY_0": "url.https://example.invalid/.insteadOf", "GIT_CONFIG_VALUE_0": "https://github.com/"}
+        with mock.patch.dict(os.environ, hostile):
+            code, out, err = self.push()
         self.assertEqual((code, out), (0, ""))
         sent = self.git(self.bare, "rev-parse", "--verify", "refs/heads/main").stdout.strip()
         self.assertEqual(sent, self.read(self.project, "rev-parse", "HEAD"))
