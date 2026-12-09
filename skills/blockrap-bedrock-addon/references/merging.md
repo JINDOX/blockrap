@@ -2,7 +2,7 @@
 
 Use this page when several packs must work together in one world, or when scripts stop working after a game update. A merged pack is more fragile than the originals, so keep the original pack set as a fallback until the merged one has been played.
 
-**Status.** The two scripts named here were exercised on a real world during development. A complete merged build was not tested in the game. Say so when you hand a merge over.
+**Status.** The two scripts named here have unit tests that run on packs and worlds the tests build themselves. They have not been tried on a real world since they were rewritten, and a complete merged build was not tested in the game. Say so when you hand a merge over.
 
 ## 1. Take an inventory first
 
@@ -11,8 +11,8 @@ python scripts/inventory_packs.py EXTRACTED_DIR --collisions
 python scripts/check_pack_merge.py WORLD_DIR
 ```
 
-- `inventory_packs.py` prints, for every pack, its version, module types, Script API versions, dependencies, file counts and the resource paths that more than one pack provides.
-- `check_pack_merge.py` reports duplicate activations, mismatched versions, dangling dependencies, relative imports that do not resolve, syntax errors (when Node is installed) and Script API 2.0 removal patterns.
+- `inventory_packs.py` prints, for every pack, its version, module types, Script API versions, dependencies, file counts and the resource paths that more than one pack provides. It exits with 1 when it finds no pack.
+- `check_pack_merge.py` reports duplicate activations, mismatched versions, dangling dependencies, relative imports that do not resolve, syntax errors (when Node is installed) and Script API 2.0 removal patterns. A pack version may be written as a list (`[1, 0, 0]`) or as a string (`"1.0.0"`); both mean the same. A `getEntities()` call without a filter is only a note, because it reads every entity (see `references/performance.md`). The syntax check runs on a `.mjs` copy of each file, so `import` works on an older Node too. The exit code is 0 when nothing was reported, 1 when problems were reported, and 2 when the folder cannot be read.
 
 Typical findings: the same resource pack active twice with two versions, a manifest that depends on a pack that is not installed, a pack that is installed but never activated, and JSON with trailing commas (the game tolerates them, other tools do not).
 

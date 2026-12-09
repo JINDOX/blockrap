@@ -14,7 +14,7 @@ Blockrap is an alpha (0.1.0) suite of eleven skills for Claude, with a small Pyt
 | Structures from JSON blueprints, Java and Bedrock | `blockrap-design`, `blockrap-build` | Toolkit tested by unit tests, not run in the game |
 | Live building in a Java world | `blockrap-live` | Tested against a fake server only |
 | Large or picture-driven Bedrock builds | `blockrap-bedrock-architect` | Its self-test runs in CI (with numpy, Pillow and scipy), not run in the game |
-| Bedrock add-ons: build, fix, merge, tune | `blockrap-bedrock-addon` | Skill text checked for structure; its two scripts have no unit tests yet; not run in the game |
+| Bedrock add-ons: build, fix, merge, tune | `blockrap-bedrock-addon` | Skill text checked for structure; its two scripts are unit-tested on packs and worlds the tests build, not tried on a real world; not run in the game |
 | Bedrock worlds and command blocks | `blockrap-bedrock-world`, `blockrap-bedrock-commandblocks`, `blockrap-bedrock-city` | Scripts unit-tested on worlds and files the tests build; skill text checked for structure; not run in the game or on a real world |
 | Importing Java builds into Bedrock | `blockrap-bedrock-import` | Scripts unit-tested on `.litematic` and `.bp` files the tests build; skill text checked for structure; not tried on files from Litematica or Axiom, not run in the game |
 | Safety check for third-party skills | `blockrap-audit` | Toolkit tested by unit tests |
