@@ -70,7 +70,7 @@ The name of a skill tells you its type. Every name starts with `blockrap`, and t
 | [blockrap-bedrock-commandblocks](skills/blockrap-bedrock-commandblocks/SKILL.md) | Turn command blocks into `.mcfunction` files with a time-sliced scheduler | Bedrock |
 | [blockrap-bedrock-city](skills/blockrap-bedrock-city/SKILL.md) | Plan and generate a large, organised city directly into Bedrock chunk data | Bedrock |
 | [blockrap-bedrock-world](skills/blockrap-bedrock-world/SKILL.md) | Read, check and edit a Bedrock world file offline in pure Python | Bedrock |
-| [blockrap-bedrock-import](skills/blockrap-bedrock-import/SKILL.md) | Import Java build files (`.litematic`, `.bp`) into a Bedrock world | Java to Bedrock |
+| [blockrap-bedrock-import](skills/blockrap-bedrock-import/SKILL.md) | Import Java build files (`.litematic`, `.bp`, `.schem`, `.nbt`) into a Bedrock world | Java to Bedrock |
 
 **Safety**
 
@@ -86,7 +86,7 @@ The build skills use one small command, `blockrap`. It is made of three parts, a
 
 | Part | What it does | Command |
 |---|---|---|
-| Blueprint compiler | Checks a JSON blueprint and writes a datapack (Java) or behavior pack (Bedrock) | `blockrap validate`, `stats`, `compile` |
+| Blueprint compiler | Checks a JSON blueprint and writes a datapack (Java), a behavior pack (Bedrock) or a Java structure file (`.nbt`, `.schem`) | `blockrap validate`, `stats`, `compile`, `structure` |
 | Live build | Sends the build to your own Java server through RCON, on localhost only | `blockrap send` |
 | Skill audit | Scans skills, plugins and zip files without running them | `blockrap audit` |
 
@@ -144,6 +144,15 @@ A blueprint is plain data. Nothing in it is ever run. This one is a tiny hut:
 ```
 
 The steps are `fill`, `box`, `set`, `clear`, `cylinder`, `sphere`, `pyramid` and `repeat`. If something is wrong, `blockrap validate` lists every problem at once with a path such as `$.steps[2].to`. The full format is in the [blueprint reference](skills/blockrap-build/references/blueprint-format.md), and [`examples/`](examples/README.md) has three complete builds.
+
+### A structure file instead of a pack (Java only)
+
+```bash
+blockrap structure cottage.json -o out
+blockrap structure cottage.json -o out --format schem
+```
+
+The first command writes `out/cottage.nbt`, a vanilla structure file for structure blocks and the `/place template` command. The second writes `out/cottage.schem`, a schematic for WorldEdit. The tool prints where to copy the file and the command that loads it, so the build lands where the pack would put it. These files are checked by unit tests but have **not been loaded in the game yet**. Details are in [the build skill](skills/blockrap-build/SKILL.md).
 
 ### Build live on your own server (Java only)
 

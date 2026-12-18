@@ -1,4 +1,4 @@
-"""Command line interface: blockrap validate | stats | compile | example | send | audit."""
+"""Command line interface: blockrap validate | stats | compile | structure | example | send | audit."""
 from __future__ import annotations
 
 import argparse
@@ -12,8 +12,9 @@ from . import __version__
 from .blueprint import Blueprint, BlueprintError, load
 from .emit import (FILL_LIMIT, EmitOptions, compile_commands, edition_warnings, normalize_dimension, stats)
 from .examples import EXAMPLES, example_json
-from .packs import (LEGACY_FORMATS, MODERN_FORMATS, PackOptions, make_zip, render_pack, run_command, write_files)
+from .packs import (LEGACY_FORMATS, MODERN_FORMATS, NS_RE, PackOptions, make_zip, render_pack, run_command, write_files)
 from .rcon import Rcon, RconError, run_commands
+from .structure import DATA_VERSION, FORMATS, place_command, render
 
 PASSWORD_ENV = "BLOCKRAP_RCON_PASSWORD"
 
@@ -106,6 +107,30 @@ def cmd_compile(a: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_structure(a: argparse.Namespace) -> int:
+    bp = load(a.blueprint)
+    if not NS_RE.fullmatch(a.namespace):
+        raise BlueprintError(["namespace must be 1-32 characters: a-z 0-9 _ . -"])
+    data, vox, warns = render(bp, a.format, a.data_version)
+    dest = Path(a.out) / ("%s.%s" % (bp.slug, a.format))
+    if dest.exists() and not a.force:
+        raise BlueprintError(["%s already exists; use --force to replace it" % dest])
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_bytes(data)
+    sx, sy, sz = vox.size
+    print("Wrote structure:      %s (%d x %d x %d, %d blocks)" % (dest, sx, sy, sz, vox.block_count()))
+    if a.format == "nbt":
+        print("Copy it to:           <world>/generated/%s/structures/%s.nbt (before you open the world)"
+              % (a.namespace, bp.slug))
+        print("In the game run:      %s" % place_command(vox, "%s:%s" % (a.namespace, bp.slug)))
+    else:
+        print("Copy it to:           the WorldEdit schematics folder (config/worldedit/schematics)")
+        print("In the game run:      //schem load %s   then   //paste" % bp.slug)
+    for w in edition_warnings(bp, "java") + warns + bp.warnings:
+        _eprint("warning: %s" % w)
+    return 0
+
+
 def cmd_send(a: argparse.Namespace) -> int:
     bp = load(a.blueprint)
     dim = normalize_dimension(a.dimension)
@@ -179,6 +204,17 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--force", action="store_true", help="write into a folder that already has files")
     _emit_args(p)
     p.set_defaults(func=cmd_compile)
+
+    p = sub.add_parser("structure", help="Java only: write a structure file (.nbt or .schem)")
+    p.add_argument("blueprint")
+    p.add_argument("-o", "--out", required=True, help="output folder (the file is named after the build)")
+    p.add_argument("--format", choices=FORMATS, default="nbt",
+                   help="nbt = vanilla structure file (default); schem = Sponge schematic for WorldEdit")
+    p.add_argument("--namespace", default="blockrap", help="nbt: the namespace in the structure name")
+    p.add_argument("--data-version", type=int, default=DATA_VERSION,
+                   help="game data version written in the file (default %d = Java 1.21)" % DATA_VERSION)
+    p.add_argument("--force", action="store_true", help="replace a file that already exists")
+    p.set_defaults(func=cmd_structure)
 
     p = sub.add_parser("send", help="Java only: build live on a local server through RCON")
     p.add_argument("blueprint")

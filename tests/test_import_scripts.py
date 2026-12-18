@@ -1,9 +1,9 @@
 """Tests for the scripts of the blockrap-bedrock-import skill.
 
-The skill turns Java Edition build files (Litematica .litematic and Axiom .bp) into Bedrock blocks. These tests cover
-the block translator (`j2b.py`), the NBT reader (`jnbt.py`), the two file loaders (`loadstruct.py`) and the analysis
-report (`analyze_structure.py`). The build files are written by the tests themselves with a small NBT writer that
-follows the published formats, so no real build and no game is needed. Damaged and hostile files are part of the
+The skill turns Java Edition build files (Litematica .litematic, Axiom .bp, Sponge .schem and vanilla .nbt structure
+files) into Bedrock blocks. These tests cover the block translator (`j2b.py`), the NBT reader (`jnbt.py`), the four
+file loaders (`loadstruct.py`) and the analysis report (`analyze_structure.py`). The build files are written by the
+tests themselves with a small NBT writer that follows the published formats, so no real build and no game is needed. Damaged and hostile files are part of the
 tests: cut-off files, wrong checksums, a gzip "bomb", impossible sizes, palette numbers that point nowhere, and block
 states that are not valid Java. Each of them has to stop with a clear message, not with a crash or an endless job.
 
@@ -1252,6 +1252,216 @@ class BlueprintTests(FileTestCase):
                 pass
 
 
+def varint_bytes(values: List[int]) -> bytes:
+    """Sponge block data, written here without the loader's help: 7 bits per byte, low bits first."""
+    out = bytearray()
+    for value in values:
+        while value >= 0x80:
+            out.append((value & 0x7F) | 0x80)
+            value >>= 7
+        out.append(value)
+    return bytes(out)
+
+
+def schem_bytes(size, palette: List[str], cells=None, version: int = 2, data=None, drop_cells: int = 0) -> bytes:
+    """A Sponge schematic. palette: block-state strings, numbered in order; cells: {(x, y, z): palette number}.
+    The data order is (y*Length + z)*Width + x. Version 3 nests the blocks under "Blocks" and the whole file under
+    "Schematic"; version 1 has no DataVersion."""
+    cells = cells or {}
+    sx, sy, sz = size
+    values = [cells.get((x, y, z), 0) for y in range(sy) for z in range(sz) for x in range(sx)]
+    if drop_cells:
+        values = values[:-drop_cells]
+    block_data = varint_bytes(values) if data is None else data
+    pal = {text: (INT, i) for i, text in enumerate(palette)}
+    signed = [n - 0x10000 if n > 0x7FFF else n for n in size]
+    body = {"Version": (INT, version), "Width": (SHORT, signed[0]), "Height": (SHORT, signed[1]),
+            "Length": (SHORT, signed[2]), "Offset": (INT_ARRAY, [0, 0, 0])}
+    if version >= 2:
+        body["DataVersion"] = (INT, 3955)
+    if version == 3:
+        body["Blocks"] = (COMPOUND, {"Palette": (COMPOUND, pal), "Data": (BYTE_ARRAY, block_data),
+                                     "BlockEntities": (LIST, (COMPOUND, []))})
+        return gzip.compress(nbt_document({"Schematic": (COMPOUND, body)}))
+    body.update({"PaletteMax": (INT, len(palette)), "Palette": (COMPOUND, pal), "BlockData": (BYTE_ARRAY, block_data),
+                 "BlockEntities": (LIST, (COMPOUND, []))})
+    return gzip.compress(bytes([COMPOUND]) + _text("Schematic") + nbt_payload(COMPOUND, body))
+
+
+def structure_bytes(size, palette, blocks, variants: int = 0) -> bytes:
+    """A vanilla structure file. blocks: [((x, y, z), palette number)] or ready block compounds."""
+    entries = []
+    for item in blocks:
+        if isinstance(item, dict):
+            entries.append(item)
+        else:
+            (x, y, z), number = item
+            entries.append({"pos": (LIST, (INT, [x, y, z])), "state": (INT, number)})
+    root = {"DataVersion": (INT, 3955), "size": (LIST, (INT, list(size))),
+            "blocks": (LIST, (COMPOUND, entries)), "entities": (LIST, (COMPOUND, []))}
+    if variants:
+        root["palettes"] = (LIST, (LIST, [(COMPOUND, palette)] * variants))
+    else:
+        root["palette"] = (LIST, (COMPOUND, palette))
+    return gzip.compress(nbt_document(root))
+
+
+@needs_numpy
+class SchemTests(FileTestCase):
+    def test_a_version_2_file_is_read_cell_by_cell(self):
+        cells = {(0, 0, 0): 1, (2, 1, 3): 2, (1, 0, 3): 1}
+        path = self.write("a.schem", schem_bytes((3, 2, 4), ["minecraft:air", "minecraft:stone",
+                                                             "minecraft:oak_stairs[half=bottom,facing=east]"], cells))
+        arr, pal, meta = loadstruct.load_schem(path)
+        self.assertEqual(arr.shape, (3, 2, 4))
+        self.assertEqual(pal, ["minecraft:air", "minecraft:stone", "minecraft:oak_stairs[facing=east,half=bottom]"])
+        for x in range(3):
+            for y in range(2):
+                for z in range(4):
+                    self.assertEqual(int(arr[x, y, z]), cells.get((x, y, z), 0), (x, y, z))
+        self.assertEqual(meta["size"], (3, 2, 4))
+        self.assertEqual(meta["dv"], 3955)
+        self.assertEqual(meta["version"], 2)
+
+    def test_versions_1_and_3_are_read_too(self):
+        for version in (1, 3):
+            with self.subTest(version=version):
+                path = self.write("v%d.schem" % version, schem_bytes((2, 1, 1), ["minecraft:air", "stone"], {(1, 0, 0): 1},
+                                                                       version=version))
+                arr, pal, meta = loadstruct.load_schem(path)
+                self.assertEqual(pal, ["minecraft:air", "minecraft:stone"])
+                self.assertEqual(arr[:, 0, 0].tolist(), [0, 1])
+                self.assertEqual(meta["version"], version)
+
+    def test_palette_numbers_above_127_take_two_bytes(self):
+        palette = ["minecraft:air"] + ["minecraft:test_%d" % i for i in range(1, 300)]
+        cells = {(x, 0, 0): x for x in range(300)}
+        arr, pal, _ = loadstruct.load_schem(self.write("big.schem", schem_bytes((300, 1, 1), palette, cells)))
+        self.assertEqual(arr[:, 0, 0].tolist(), list(range(300)))
+        self.assertEqual(pal[299], "minecraft:test_299")
+
+    def test_a_side_longer_than_32767_is_read_as_unsigned(self):
+        arr, _, meta = loadstruct.load_schem(self.write("long.schem", schem_bytes((40000, 1, 1), ["minecraft:stone"])))
+        self.assertEqual(meta["size"], (40000, 1, 1))
+        self.assertEqual(arr.shape, (40000, 1, 1))
+
+    def test_damaged_block_data_is_refused_with_a_reason(self):
+        cases = (
+            ("short", schem_bytes((2, 2, 2), ["minecraft:air", "minecraft:stone"], drop_cells=1), "needs 8"),
+            ("long", schem_bytes((1, 1, 1), ["minecraft:air"], data=b"\x00\x00"), "needs 1"),
+            ("cut", schem_bytes((1, 1, 1), ["minecraft:air"], data=b"\x80"), "cut short"),
+            ("huge", schem_bytes((1, 1, 1), ["minecraft:air"], data=b"\xff\xff\xff\xff\xff\x01"), "too large"),
+            ("nowhere", schem_bytes((1, 1, 1), ["minecraft:air"], data=b"\x05"), "does not exist"),
+            ("many", schem_bytes((1, 1, 1), ["minecraft:air"], data=b"\x80\x01\x00"), "more entries"),
+        )
+        for name, data, words in cases:
+            with self.subTest(name), self.assertRaises(ValueError) as caught:
+                loadstruct.load_schem(self.write(name + ".schem", data))
+            self.assertIn(words, str(caught.exception))
+
+    def test_a_broken_palette_is_refused(self):
+        twice = {"Version": (INT, 2), "Width": (SHORT, 1), "Height": (SHORT, 1), "Length": (SHORT, 1),
+                 "Palette": (COMPOUND, {"minecraft:air": (INT, 0), "minecraft:stone": (INT, 0)}),
+                 "BlockData": (BYTE_ARRAY, b"\x00")}
+        for name, data, words in (
+                ("twice", gzip.compress(nbt_document(twice)), "each used once"),
+                ("empty", schem_bytes((1, 1, 1), [], data=b""), "palette is empty"),
+                ("bad state", schem_bytes((1, 1, 1), ["minecraft:stone[facing"]), "not a valid block state"),
+                ("version", schem_bytes((1, 1, 1), ["minecraft:air"], version=4), "versions 1, 2 and 3")):
+            with self.subTest(name), self.assertRaises(ValueError) as caught:
+                loadstruct.load_schem(self.write("p.schem", data))
+            self.assertIn(words, str(caught.exception))
+
+    def test_a_file_without_blocks_is_a_plain_error(self):
+        with self.assertRaises(ValueError) as caught:
+            loadstruct.load_schem(self.write("x.schem", gzip.compress(nbt_document({"Version": (INT, 2)}))))
+        self.assertIn("valid .schem", str(caught.exception))
+
+    def test_a_size_beyond_the_limit_is_refused_before_reading_the_data(self):
+        data = schem_bytes((1, 1, 1), ["minecraft:air"])
+        with mock.patch.object(loadstruct, "MAX_CELLS", 0), self.assertRaises(ValueError) as caught:
+            loadstruct.load_schem(self.write("big.schem", data))
+        self.assertIn("more than", str(caught.exception))
+
+    def test_random_damage_never_leaks_a_low_level_exception(self):
+        rng = random.Random(7)
+        data = gzip.decompress(schem_bytes((3, 2, 2), ["minecraft:air", "minecraft:stone"], {(1, 1, 1): 1}))
+        for _ in range(300):
+            damaged = bytearray(data)
+            for _ in range(rng.randint(1, 4)):
+                damaged[rng.randrange(len(damaged))] = rng.randrange(256)
+            try:
+                loadstruct.load_schem(self.write("fuzz.schem", bytes(damaged)))
+            except ValueError:
+                pass
+
+
+@needs_numpy
+class StructureNbtTests(FileTestCase):
+    def test_listed_blocks_are_read_and_the_rest_is_no_block(self):
+        palette = [block("minecraft:air"), block("minecraft:stone"), block("minecraft:oak_log", axis="y")]
+        path = self.write("s.nbt", structure_bytes((2, 3, 2), palette, [((0, 0, 0), 1), ((1, 2, 1), 2), ((1, 0, 0), 0)]))
+        arr, pal, meta = loadstruct.load_nbt(path)
+        self.assertEqual(pal, ["minecraft:air", "minecraft:stone", "minecraft:oak_log[axis=y]"])
+        self.assertEqual(arr.shape, (2, 3, 2))
+        self.assertEqual(int(arr[0, 0, 0]), 1)
+        self.assertEqual(int(arr[1, 2, 1]), 2)
+        self.assertEqual(int(arr[1, 0, 0]), 0)
+        self.assertEqual(int((arr == -1).sum()), 9)
+        self.assertEqual(meta["dv"], 3955)
+        self.assertEqual(meta["palettes"], 1)
+
+    def test_a_structure_with_variants_reads_the_first_palette(self):
+        path = self.write("v.nbt", structure_bytes((1, 1, 1), [block("minecraft:stone")], [((0, 0, 0), 0)], variants=3))
+        arr, pal, meta = loadstruct.load_nbt(path)
+        self.assertEqual(pal, ["minecraft:stone"])
+        self.assertEqual(meta["palettes"], 3)
+
+    def test_block_entities_are_kept_in_the_report(self):
+        chest = {"pos": (LIST, (INT, [0, 0, 0])), "state": (INT, 0), "nbt": (COMPOUND, {"id": (STRING, "minecraft:chest")})}
+        _, _, meta = loadstruct.load_nbt(self.write("c.nbt", structure_bytes((1, 1, 1), [block("minecraft:chest")], [chest])))
+        self.assertEqual(len(meta["tiles"]), 1)
+
+    def test_damaged_files_are_refused_with_a_reason(self):
+        stone = [block("minecraft:stone")]
+        bad_pos = {"pos": (LIST, (INT, [0, 0])), "state": (INT, 0)}
+        cases = (
+            ("outside", structure_bytes((1, 1, 1), stone, [((1, 0, 0), 0)]), "outside the structure"),
+            ("nowhere", structure_bytes((1, 1, 1), stone, [((0, 0, 0), 4)]), "does not exist"),
+            ("position", structure_bytes((1, 1, 1), stone, [bad_pos]), "three whole numbers"),
+            ("no palette", structure_bytes((1, 1, 1), [], []), "palette is empty"),
+            ("no palette key", gzip.compress(nbt_document({"size": (LIST, (INT, [1, 1, 1])),
+                                                           "blocks": (LIST, (COMPOUND, []))})), "valid .nbt"),
+            ("no variants", gzip.compress(nbt_document({"size": (LIST, (INT, [1, 1, 1])), "palettes": (LIST, (LIST, [])),
+                                                        "blocks": (LIST, (COMPOUND, []))})), "no palette"),
+            ("size", gzip.compress(nbt_document({"size": (LIST, (INT, [1, -1, 1])), "palette": (LIST, (COMPOUND, stone)),
+                                                 "blocks": (LIST, (COMPOUND, []))})), "0 or more"),
+        )
+        for name, data, words in cases:
+            with self.subTest(name), self.assertRaises(ValueError) as caught:
+                loadstruct.load_nbt(self.write(name + ".nbt", data))
+            self.assertIn(words, str(caught.exception))
+
+    def test_random_damage_never_leaks_a_low_level_exception(self):
+        rng = random.Random(8)
+        data = gzip.decompress(structure_bytes((2, 2, 2), [block("minecraft:stone")], [((1, 1, 1), 0)]))
+        for _ in range(300):
+            damaged = bytearray(data)
+            for _ in range(rng.randint(1, 4)):
+                damaged[rng.randrange(len(damaged))] = rng.randrange(256)
+            try:
+                loadstruct.load_nbt(self.write("fuzz.nbt", bytes(damaged)))
+            except ValueError:
+                pass
+
+    def test_the_report_runs_on_both_new_formats(self):
+        nbt = self.write("r.nbt", structure_bytes((2, 1, 1), [block("minecraft:stone")], [((0, 0, 0), 0)]))
+        schem = self.write("r.schem", schem_bytes((2, 1, 1), ["minecraft:air", "minecraft:stone"], {(0, 0, 0): 1}))
+        for path in (nbt, schem):
+            with self.subTest(path=os.path.basename(path)):
+                self.assertIn("non-air 1", run_report(path))
+
+
 @needs_numpy
 class LoadAnyTests(FileTestCase):
     def good_litematic(self) -> bytes:
@@ -1265,12 +1475,20 @@ class LoadAnyTests(FileTestCase):
         for name in ("a.bp", "A.BP"):
             with self.subTest(name=name):
                 self.assertEqual(loadstruct.load_any(self.write(name, bp))[1], ["minecraft:stone"])
+        schem = schem_bytes((1, 1, 1), ["minecraft:stone"])
+        for name in ("a.schem", "A.SCHEM"):
+            with self.subTest(name=name):
+                self.assertEqual(loadstruct.load_any(self.write(name, schem))[1], ["minecraft:stone"])
+        nbt = structure_bytes((1, 1, 1), [block("minecraft:stone")], [((0, 0, 0), 0)])
+        for name in ("a.nbt", "A.Nbt"):
+            with self.subTest(name=name):
+                self.assertEqual(loadstruct.load_any(self.write(name, nbt))[1], ["minecraft:stone"])
 
     def test_other_formats_are_refused_without_touching_the_disk(self):
-        for name in ("house.schem", "house.nbt", "house", "house.litematic.bak", "house.mcstructure", "house.schematic"):
+        for name in ("house", "house.litematic.bak", "house.mcstructure", "house.schematic", "house.nbt.gz"):
             with self.subTest(name=name), self.assertRaises(ValueError) as caught:
                 loadstruct.load_any("/definitely/not/here/" + name)
-            self.assertIn("only .litematic and .bp", str(caught.exception))
+            self.assertIn("only .litematic, .bp, .schem and .nbt", str(caught.exception))
             self.assertIn(name, str(caught.exception))
             self.assertNotIn("/definitely", str(caught.exception))
 
@@ -1279,7 +1497,7 @@ class LoadAnyTests(FileTestCase):
             loadstruct.load_any(str(self.dir / "missing.litematic"))
 
     def test_a_text_file_with_a_build_extension_is_refused(self):
-        for name in ("fake.litematic", "fake.bp"):
+        for name in ("fake.litematic", "fake.bp", "fake.schem", "fake.nbt"):
             with self.subTest(name=name), self.assertRaises(ValueError):
                 loadstruct.load_any(self.write(name, "this is not a build"))
 
@@ -1506,7 +1724,7 @@ class CommandLineTests(FileTestCase):
         self.assertNotIn("Traceback", done.stderr)
 
     def test_an_unsupported_format_and_a_missing_file_give_one_line_too(self):
-        for path in (str(self.dir / "house.schem"), str(self.dir / "missing.litematic")):
+        for path in (str(self.dir / "house.schematic"), str(self.dir / "missing.litematic")):
             with self.subTest(path=path):
                 done = self.run_script(path)
                 self.assertEqual(done.returncode, 1)
@@ -1520,7 +1738,7 @@ class CommandLineTests(FileTestCase):
 
     def test_cli_function_exits_with_the_error_text(self):
         with self.assertRaises(SystemExit) as caught:
-            analyze_structure.cli([str(self.dir / "house.nbt")])
+            analyze_structure.cli([str(self.dir / "house.mcstructure")])
         self.assertTrue(str(caught.exception.code).startswith("error: cannot read"))
 
     def test_the_script_writes_nothing_next_to_the_build(self):

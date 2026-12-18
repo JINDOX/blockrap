@@ -66,7 +66,7 @@ TIE_BREAKS = (
     ("blockrap-bedrock-world", "blockrap-bedrock-addon"),           # world data, or add-on code
 )
 # What the hub says no skill covers yet. No routing row may promise any of it.
-UNCOVERED_WORDS = ("advancement", "loot table", "predicate", "recipe", "plugin", "resource pack", ".schem", ".nbt")
+UNCOVERED_WORDS = ("advancement", "loot table", "predicate", "recipe", "plugin", "resource pack", "game connection")
 TEXT_SUFFIXES = {".md", ".py", ".json", ".jsonc", ".txt", ".toml", ".yml", ".yaml", ".mcfunction"}
 
 
@@ -583,6 +583,15 @@ class RoutingTests(unittest.TestCase):
         self.assertEqual(route_for(self.hub, "organised city"),
                          ["blockrap-bedrock-import", "blockrap-bedrock-city", "blockrap-bedrock-world"])
 
+    def test_structure_files_are_read_by_the_import_skill_and_written_by_the_build_skill(self):
+        self.assertEqual(route_for(self.hub, "`.schem`, `.nbt`) brought into Bedrock"), ["blockrap-bedrock-import"])
+        self.assertEqual(route_for(self.hub, "structure file"), ["blockrap-design", "blockrap-build"])
+        for ext in (".schem", ".nbt"):
+            with self.subTest(ext):
+                self.assertIn(ext, self.described["blockrap-bedrock-import"])
+                self.assertIn(ext, self.described["blockrap-build"])
+        self.assertNotIn("structure files", section(self.hub, "What is not covered"))
+
     def test_removing_command_blocks_without_converting_them_goes_to_the_world_skill(self):
         self.assertEqual(route_for(self.hub, "removing command blocks"), ["blockrap-bedrock-world"])
 
@@ -606,7 +615,7 @@ class RoutingTests(unittest.TestCase):
 
     def test_the_hub_is_honest_about_what_no_skill_covers(self):
         gaps = section(self.hub, "What is not covered")
-        for phrase in ("advancements", "loot tables", "resource packs", "Java Edition", "structure files"):
+        for phrase in ("advancements", "loot tables", "resource packs", "Java Edition", "game connection"):
             with self.subTest(phrase):
                 self.assertIn(phrase, gaps)
         for name in ("blockrap-bedrock-addon", "blockrap-design", "blockrap-build"):

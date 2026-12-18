@@ -80,7 +80,7 @@ claude plugin install blockrap@blockrap
 | [blockrap-bedrock-commandblocks](skills/blockrap-bedrock-commandblocks/SKILL.md) | حوّل كتل الأوامر إلى ملفات `.mcfunction` مع جدولة موزعة على الزمن | بيدروك |
 | [blockrap-bedrock-city](skills/blockrap-bedrock-city/SKILL.md) | خطّط وولِّد مدينة كبيرة منظمة مباشرة في بيانات مقاطع بيدروك | بيدروك |
 | [blockrap-bedrock-world](skills/blockrap-bedrock-world/SKILL.md) | اقرأ ملف عالم بيدروك وافحصه وعدّله دون اتصال بلغة بايثون الخالصة | بيدروك |
-| [blockrap-bedrock-import](skills/blockrap-bedrock-import/SKILL.md) | استورد ملفات البناء من جافا (`.litematic` و`.bp`) إلى عالم بيدروك | من جافا إلى بيدروك |
+| [blockrap-bedrock-import](skills/blockrap-bedrock-import/SKILL.md) | استورد ملفات البناء من جافا (`.litematic` و`.bp` و`.schem` و`.nbt`) إلى عالم بيدروك | من جافا إلى بيدروك |
 
 **الأمان**
 
@@ -96,7 +96,7 @@ claude plugin install blockrap@blockrap
 
 | الجزء | وظيفته | الأمر |
 |---|---|---|
-| مترجم المخططات | يفحص المخطط ويكتب داتا باك (جافا) أو حزمة سلوك (بيدروك) | `blockrap validate` و`stats` و`compile` |
+| مترجم المخططات | يفحص المخطط ويكتب داتا باك (جافا) أو حزمة سلوك (بيدروك) أو ملف بنية لجافا (`.nbt` و`.schem`) | `blockrap validate` و`stats` و`compile` و`structure` |
 | البناء المباشر | يرسل البناء إلى خادم جافا الخاص بك عبر RCON، على جهازك فقط | `blockrap send` |
 | فحص المهارات | يفحص المهارات والإضافات وملفات zip دون تشغيلها | `blockrap audit` |
 
@@ -144,6 +144,19 @@ fill ~1 ~1 ~1 ~7 ~4 ~5 minecraft:air
 <div dir="rtl" lang="ar">
 
 العلامة `~` تعني "بالنسبة إلى مكان وقوفك". وفي الحزمة غير هذا الملف ملف `README.txt` قصير وملف `pack.mcmeta` فقط.
+
+### ملف بنية بدلاً من الحزمة (جافا فقط)
+
+</div>
+
+```bash
+blockrap structure cottage.json -o out
+blockrap structure cottage.json -o out --format schem
+```
+
+<div dir="rtl" lang="ar">
+
+الأمر الأول يكتب `out/cottage.nbt`، وهو ملف بنية عادي لكتلة البنية (structure block) وللأمر `/place template`. والأمر الثاني يكتب `out/cottage.schem`، وهو ملف لأداة WorldEdit. تطبع الأداة أين تنسخ الملف والأمر الذي يحمّله، فيظهر البناء حيث كانت الحزمة ستضعه. هذه الملفات مفحوصة باختبارات الوحدة، لكنها **لم تُحمَّل في اللعبة بعد**. التفاصيل في [مهارة البناء](skills/blockrap-build/SKILL.md).
 
 ### البناء المباشر على خادمك (جافا فقط)
 

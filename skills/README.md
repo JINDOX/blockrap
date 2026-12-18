@@ -29,7 +29,7 @@ A skill is a folder with a `SKILL.md` file (instructions for an AI assistant suc
 | [blockrap-bedrock-commandblocks](blockrap-bedrock-commandblocks/SKILL.md) | Turn command blocks into `.mcfunction` files with a time-sliced scheduler. | Bedrock |
 | [blockrap-bedrock-city](blockrap-bedrock-city/SKILL.md) | Plan and generate a large, organised city directly into Bedrock chunk data. | Bedrock |
 | [blockrap-bedrock-world](blockrap-bedrock-world/SKILL.md) | Read, check and edit a Bedrock world file offline in pure Python. | Bedrock |
-| [blockrap-bedrock-import](blockrap-bedrock-import/SKILL.md) | Import Java build files (`.litematic`, `.bp`) into a Bedrock world. | Java to Bedrock |
+| [blockrap-bedrock-import](blockrap-bedrock-import/SKILL.md) | Import Java build files (`.litematic`, `.bp`, `.schem`, `.nbt`) into a Bedrock world. | Java to Bedrock |
 
 ## Safety
 

@@ -10,6 +10,7 @@ This page says what has been checked and what has not. When it says "not verifie
 | Command generation (`fill`, `setblock`, splitting at the fill limit, relative and absolute coordinates) | Verified against the written rules | Unit tests |
 | Java datapack layout | Checked against public documentation, **not run in the game** | Unit tests of the files written |
 | Bedrock behavior pack layout | Checked against public documentation, **not run in the game** | Unit tests of the files written |
+| Java structure files (`.nbt` and Sponge `.schem` version 2) | Written from the published formats, **not loaded in the game or in WorldEdit** | Unit tests; the files are read back with a separate NBT reader and with the import skill's loaders |
 | RCON client | Tested against a fake server written separately from the client, **not against a real Minecraft server** | Unit tests with a threaded fake server |
 | Skill audit | Verified on the inputs listed in [AUDIT](AUDIT.md) | Unit tests and a real scan |
 | Scripts inside the Bedrock skills (add-on, import, world, command blocks, city, architect) | Unit-tested on files that the tests build themselves. **Not tried on files made by Litematica or Axiom, not tried on a real world, and not run in the game.** | Unit tests, plus a separate GitHub job that installs numpy, Pillow and scipy so that the tests that need them run |
@@ -22,6 +23,7 @@ This page says what has been checked and what has not. When it says "not verifie
 - **Folder name.** Java 1.21 and newer read functions from a folder called `function` (singular). Older versions use `functions`. Pass `--legacy-folder` for 1.20.x.
 - **Pack format.** `pack.mcmeta` gets a `pack_format`, a wide `supported_formats` range, and `min_format` and `max_format` (fields that some newer versions use instead). The defaults are a best effort. **The numbers for the newest game versions have not been verified.** If your game says the pack is out of date, set the numbers yourself with `--pack-format`, `--min-format` and `--max-format`. The Minecraft Wiki page "Pack format" lists them.
 - **Chunks.** `fill` and `setblock` only work in loaded chunks. Stand next to the build area.
+- **Structure files.** `blockrap structure` writes a `.nbt` file (structure blocks and `/place template`) or a `.schem` file (WorldEdit). The file says it was made for Java 1.21 (data version 3953). Newer games upgrade it; an older game may refuse it, so pass `--data-version` for that version. A structure block loads at most 48 blocks along each side. The tool holds at most 4,000,000 cells (the box around the build) and 16,000,000 painted blocks.
 - **Limits.** One `fill` is at most 32,768 blocks, and a function stops after the game's command chain limit. See [editions](../skills/blockrap-build/references/editions.md) for the numbers and for `--part-size` and `--spread`.
 
 ## Bedrock Edition
@@ -36,7 +38,7 @@ This page says what has been checked and what has not. When it says "not verifie
 ## Skill scripts
 
 - **Packages.** The toolkit needs nothing but Python. Some scripts inside the Bedrock skills need more: the import scripts and the world-editing helpers need numpy, the architect skill needs numpy and Pillow (scipy is optional and used for one check), and the picture sheet of the import skill needs Pillow. Each skill page says which. A test that needs a missing package is skipped with a message. The `scripts` job in GitHub Actions installs all three packages, so those tests do run there.
-- **Import skill.** It reads single-region `.litematic` files and Axiom `.bp` blueprints. A file with several regions, and `.schem` and `.nbt` files, are refused with a plain message. A damaged, cut-off or oversized file stops with a one-line error and nothing is written. The limits are about one gigabyte of unpacked data and 250 million blocks.
+- **Import skill.** It reads single-region `.litematic` files, Axiom `.bp` blueprints, Sponge `.schem` schematics (versions 1, 2 and 3) and vanilla `.nbt` structure files. A `.litematic` with several regions, and any other file type, are refused with a plain message. Of an `.nbt` file with several palettes (variants), only the first is read. A damaged, cut-off or oversized file stops with a one-line error and nothing is written. The limits are about one gigabyte of unpacked data and 250 million blocks.
 - **Add-on checkers.** `check_pack_merge.py` and `inventory_packs.py` are unit-tested on world and pack folders that the tests build. The checker reads the scripts as text, not as JavaScript: it skips comments that fill a whole line, so a comment at the end of a code line, or a string that looks like an import, can be reported by mistake. Its syntax check needs Node and runs on a `.mjs` copy of each file, because an older Node reads a `.js` file as a CommonJS script and refuses `import`. That step is tested with a fake Node, and with the real Node when one is installed. It was not tried on an old Node. A pack version may be a list (`[1, 0, 0]`) or a string (`"1.0.0"`).
 - **Look-alikes.** Some Java blocks have no exact Bedrock twin and are replaced by a look-alike (torches by sea lanterns, for example). The list is in [the translator table](../skills/blockrap-bedrock-import/references/translator-table.md), and the report counts these blocks apart from exact matches. Modded blocks are skipped.
 - **Stairs, trapdoors and dripstone.** Upside-down stairs, top-half trapdoors and hanging pointed dripstone are covered by unit tests. They have not been compared with the real blocks in a world.
@@ -47,7 +49,8 @@ This page says what has been checked and what has not. When it says "not verifie
 2. Pack-format numbers for the newest Java versions.
 3. Behaviour of very large builds on slow servers.
 4. Windows and macOS runs by hand. (The automatic runs pass.)
-5. The import and world scripts on files from the real tools (Litematica, Axiom) and on real Bedrock worlds.
+5. The import and world scripts on files from the real tools (Litematica, Axiom, WorldEdit, structure blocks) and on real Bedrock worlds.
+6. Loading the `.nbt` and `.schem` files that `blockrap structure` writes, in the game and in WorldEdit.
 
 ## Tell us what you saw
 

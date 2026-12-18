@@ -12,11 +12,12 @@ Blockrap is an alpha (0.1.0) suite of eleven skills for Claude, with a small Pyt
 |---|---|---|
 | Front door and shared workflow | `blockrap` | Routing and links checked by the repository tests |
 | Structures from JSON blueprints, Java and Bedrock | `blockrap-design`, `blockrap-build` | Toolkit tested by unit tests, not run in the game |
+| Java structure files (`.nbt`, `.schem`) written from a blueprint | `blockrap-build` | Unit-tested and read back by the tests with the import skill's loaders, not loaded in the game |
 | Live building in a Java world | `blockrap-live` | Tested against a fake server only |
 | Large or picture-driven Bedrock builds | `blockrap-bedrock-architect` | Its self-test runs in CI (with numpy, Pillow and scipy), not run in the game |
 | Bedrock add-ons: build, fix, merge, tune | `blockrap-bedrock-addon` | Skill text checked for structure; its two scripts are unit-tested on packs and worlds the tests build, not tried on a real world; not run in the game |
 | Bedrock worlds and command blocks | `blockrap-bedrock-world`, `blockrap-bedrock-commandblocks`, `blockrap-bedrock-city` | Scripts unit-tested on worlds and files the tests build; skill text checked for structure; not run in the game or on a real world |
-| Importing Java builds into Bedrock | `blockrap-bedrock-import` | Scripts unit-tested on `.litematic` and `.bp` files the tests build; skill text checked for structure; not tried on files from Litematica or Axiom, not run in the game |
+| Importing Java builds into Bedrock | `blockrap-bedrock-import` | Scripts unit-tested on `.litematic`, `.bp`, `.schem` and `.nbt` files the tests build; skill text checked for structure; not tried on files from Litematica or Axiom, not run in the game |
 | Safety check for third-party skills | `blockrap-audit` | Toolkit tested by unit tests |
 
 ## Ideas for what comes next
@@ -26,12 +27,11 @@ In rough order of how useful they look today.
 1. **Try it in the game.** Run the three examples on Java and on Bedrock and add rows to the [verification log](VERIFIED.md). This is the most valuable help, and it needs players, not code.
 2. **A skill for datapacks written by hand.** Functions beyond `fill` and `setblock`: load and tick tags, advancements, loot tables and predicates, with a checker script.
 3. **A skill for "my pack does nothing".** A step-by-step diagnosis for beginners. It would grow out of the existing [troubleshooting page](../skills/blockrap-build/references/troubleshooting.md).
-4. **Structure files.** Read `.schem` and `.nbt` builds into the import skill, and write `.nbt` or `.schem` files from a blueprint, so that structure blocks and editors can load a build. It needs a reader, a writer and tests that read the files back.
-5. **Resource packs.** Textures, models and sounds.
-6. **Server administration.** Setup, backups, permissions and performance, with the same safety rules as live building.
-7. **Plugins and mods.** One skill per platform, each with its own checks.
-8. **A game-connection route.** Building through a bot instead of RCON, under the same rules: own server only, dry run first, no raw commands.
-9. **Other subjects.** The maintainer plans to add skills for other subjects later. Each subject gets its own plugin folder, as described in [the extension guide](../skills/blockrap/references/extending.md).
+4. **Resource packs.** Textures, models and sounds.
+5. **Server administration.** Setup, backups, permissions and performance, with the same safety rules as live building.
+6. **Plugins and mods.** One skill per platform, each with its own checks.
+7. **A game-connection route.** Building through a bot instead of RCON, under the same rules: own server only, dry run first, no raw commands.
+8. **Other subjects.** The maintainer plans to add skills for other subjects later. Each subject gets its own plugin folder, as described in [the extension guide](../skills/blockrap/references/extending.md).
 
 ## How to ask for a skill
 

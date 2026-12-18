@@ -1,7 +1,7 @@
 ---
 name: blockrap-build
 license: MIT
-description: Plan a Minecraft build as a small JSON blueprint and compile it into a Java datapack or a Bedrock behavior pack with the blockrap tool. Use this whenever the user wants Claude to design or generate a build for Minecraft (a house, tower, wall, dome, bridge, arena), asks for a datapack that builds something, a .mcfunction file, a .mcpack, "a function that builds X", or wants a repeatable build they can review instead of typing commands by hand. Also use it to fix, resize or re-style a build that was made with blockrap. Not for hand-written datapack features such as advancements, loot tables, recipes or predicates, which no Blockrap skill covers yet.
+description: Plan a Minecraft build as a small JSON blueprint and compile it into a Java datapack or a Bedrock behavior pack with the blockrap tool, or save it as a Java structure file (.nbt for structure blocks, .schem for WorldEdit). Use this whenever the user wants Claude to design or generate a build for Minecraft (a house, tower, wall, dome, bridge, arena), asks for a datapack that builds something, a .mcfunction file, a .mcpack, a structure file or schematic of a new build, "a function that builds X", or wants a repeatable build they can review instead of typing commands by hand. Also use it to fix, resize or re-style a build that was made with blockrap. Not for hand-written datapack features such as advancements, loot tables, recipes or predicates, which no Blockrap skill covers yet.
 ---
 
 # Build with blockrap
@@ -29,6 +29,21 @@ Ask at most one short question if something is missing. Never guess the first on
 6. To change the build, edit the JSON and compile again. Do not hand-edit generated `.mcfunction` files.
 
 When no shell is available, write the blueprint, then give the user these exact commands to run on their own computer. Run it from a clone of the repository with `python -m blockrap`, or install it with `pip install .` from the repository folder.
+
+## 2b. A structure file instead of a pack (Java only)
+
+Some players would rather load a build with a structure block, the `/place template` command or WorldEdit than run a function. For them, write a structure file from the same blueprint:
+
+```bash
+blockrap structure plan.json -o out
+blockrap structure plan.json -o out --format schem
+```
+
+- **`.nbt`** (the default) is the vanilla structure file. The tool prints where it goes (`<world>/generated/blockrap/structures/`) and the `/place template` command that puts the build where the pack would put it. A structure block loads at most 48 blocks along each side; the tool warns when the build is larger.
+- **`.schem`** is a Sponge schematic (version 2) for WorldEdit: copy it to `config/worldedit/schematics`, then run `//schem load NAME` and `//paste`. The blueprint point `[0, 0, 0]` lands where you stand.
+- The steps run in order on an **empty area**: `keep` and `replace` see air where no step has put a block. In an `.nbt` file, a cell that no step touched is left out, so loading it keeps the blocks that are already there. A `.schem` file stores air there instead (WorldEdit's `//paste -a` skips air).
+- Only Java ids and Java state syntax (`[facing=east]`) are accepted. Give per-edition palette entries a `java` value. The file says it was made for Java 1.21 (data version 3953); newer games upgrade it. Use `--data-version` for another version.
+- These files hold blocks only: no entities, no chest contents. They are unit-tested and read back by the tests, but **not loaded in the game yet**.
 
 ## 3. Rules that protect the player
 

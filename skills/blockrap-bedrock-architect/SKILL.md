@@ -16,7 +16,7 @@ Part of Blockrap. Start with the `blockrap` skill when the request is broad. You
 | A build from a picture: mosaic, relief or reconstruction | This skill, `references/image-to-build.md` |
 | A small, readable, repeatable build, or anything for Java | `blockrap-design` then `blockrap-build` |
 | A whole organised city with streets and interiors | `blockrap-bedrock-city` |
-| Builds that already exist as `.litematic` or `.bp` | `blockrap-bedrock-import` |
+| Builds that already exist as `.litematic`, `.bp`, `.schem` or `.nbt` | `blockrap-bedrock-import` |
 
 ## Ground rules
 

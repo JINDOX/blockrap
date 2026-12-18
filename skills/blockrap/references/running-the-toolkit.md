@@ -34,7 +34,7 @@ python -m blockrap --version
 
 On Windows `cmd`: `set PYTHONPATH=C:\path\to\repository`, then `python -m blockrap --version`.
 
-Any sub-command works the same way after `-m blockrap`: `validate`, `stats`, `example`, `compile`, `send` and `audit`.
+Any sub-command works the same way after `-m blockrap`: `validate`, `stats`, `example`, `compile`, `structure`, `send` and `audit`.
 
 ## 3. Installed as a Claude Code plugin
 

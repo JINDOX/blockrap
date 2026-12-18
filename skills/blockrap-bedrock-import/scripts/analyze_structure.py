@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Analyse a .litematic or Axiom .bp structure before placing it.
+"""Analyse a .litematic, Axiom .bp, Sponge .schem or vanilla .nbt structure before placing it.
 Usage: python analyze_structure.py <file> [--png out.png] [--known known_names.txt]
 Prints: dimensions, content bbox, y-range, translation fidelity (exact / replaced by look-alikes / skipped), 6-face solidity of the content bbox
 (open faces reveal cut-aways), and optionally renders N/S/E/W elevations to a PNG so the FRONT can be chosen by eye.
@@ -57,8 +57,8 @@ def main(path, png=None, known=None):
             sheet.paste(t, ((i % 2) * (W + 10) + 2, (i // 2) * (W + 10) + 2))
         sheet.save(png); print('wrote', png, '(order: seen from -z, +z, -x, +x)')
 def cli(argv=None):
-    ap = argparse.ArgumentParser(description='Analyse a .litematic or Axiom .bp structure before placing it.')
-    ap.add_argument('file', help='a .litematic or .bp file')
+    ap = argparse.ArgumentParser(description='Analyse a .litematic, .bp, .schem or .nbt structure before placing it.')
+    ap.add_argument('file', help='a .litematic, .bp, .schem or .nbt file')
     ap.add_argument('--png', metavar='OUT.PNG', help='also draw four elevations into this PNG (needs Pillow)')
     ap.add_argument('--known', metavar='NAMES.TXT', help='text file with the block names of the target world; the translated names are checked against it')
     args = ap.parse_args(argv)

@@ -1,7 +1,7 @@
 ---
 name: blockrap
 license: MIT
-description: Start here when a Minecraft request is broad, unclear or could need several Blockrap skills ("build me something in Minecraft", "improve my world", a castle for a world whose edition is not known), or when the user asks what these skills can do. Use this front door to ask for the edition and version, route the request to the right skill (houses, towers, domes and cities, Java datapacks, Bedrock packs and add-ons, command blocks, world files, imported .litematic builds, live building on the player's own server), and apply the shared workflow (design, build, check, hand over, back up) and the safety rules. A request that clearly names one narrow job can go straight to that skill.
+description: Start here when a Minecraft request is broad, unclear or could need several Blockrap skills ("build me something in Minecraft", "improve my world", a castle for a world whose edition is not known), or when the user asks what these skills can do. Use this front door to ask for the edition and version, route the request to the right skill (houses, towers, domes and cities, Java datapacks, Bedrock packs and add-ons, Java structure files, command blocks, world files, imported .litematic and .schem builds, live building on the player's own server), and apply the shared workflow (design, build, check, hand over, back up) and the safety rules. A request that clearly names one narrow job can go straight to that skill.
 ---
 
 # Blockrap: Minecraft skills for Claude
@@ -27,6 +27,7 @@ Load a skill with the Skill tool (in the plugin its name starts with `blockrap:`
 |---|---|---|
 | A house, tower, wall, dome, bridge or arena that they can repeat and change | `blockrap-design`, then `blockrap-build` | A pack (`.zip`) and the command that runs it |
 | An existing blueprint or build to look better, or a review before building | `blockrap-design` | Advice, or a revised blueprint |
+| A new Java build as a structure file for a structure block (`.nbt`) or for WorldEdit (`.schem`) | `blockrap-design`, then `blockrap-build` | The structure file and the command that loads it |
 | The build placed in their own Java world right now | `blockrap-build`, then `blockrap-live` | A dry run, then the live send after a backup |
 | To set up RCON, or to know how live building works | `blockrap-live` | The server settings to change and the safety rules; nothing is sent |
 | A large or detailed Bedrock build, or one made from a picture (castle, village, pixel art) | `blockrap-bedrock-architect` | A checked `.mcaddon` and a preview image |
@@ -34,7 +35,7 @@ Load a skill with the Skill tool (in the plugin its name starts with `blockrap:`
 | A laggy world full of command blocks | `blockrap-bedrock-commandblocks`, then `blockrap-bedrock-world` for the world file | `.mcfunction` files with a scheduler |
 | A very large, organised city or multi-building scene in Bedrock | `blockrap-bedrock-import` first if they supplied Java builds, then `blockrap-bedrock-city`, then `blockrap-bedrock-world` to write it | A world change with its checks |
 | To read, list, clean or edit a Bedrock world file (`.mcworld`, LevelDB), including removing command blocks without converting them | `blockrap-bedrock-world` | An edited copy and a structural check |
-| Java build files (`.litematic`, `.bp`) brought into Bedrock | `blockrap-bedrock-import` | The placed structures and a loss report |
+| Java build files (`.litematic`, `.bp`, `.schem`, `.nbt`) brought into Bedrock | `blockrap-bedrock-import` | The placed structures and a loss report |
 | To know whether a skill, zip or their own project is safe to install or publish | `blockrap-audit` | An audit report |
 
 Two rules of thumb for the first rows:
@@ -54,7 +55,7 @@ No checked skill exists for these. You may still help from general knowledge, bu
 - creating resource packs, models and textures from scratch (fixing a Bedrock add-on whose item or block shows nothing is covered by `blockrap-bedrock-addon`);
 - cities and very large builds for Java Edition (build one district at a time with `blockrap-design` and `blockrap-build`);
 - Java mods and server plugins;
-- reading or writing structure files in `.schem` or `.nbt` format, and bots that build through a game connection.
+- bots that build through a game connection.
 
 ## 4. The shared workflow
 
