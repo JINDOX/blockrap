@@ -19,7 +19,7 @@
 >
 > Written with the help of an AI assistant (Claude). Read the code before you trust it. See [PROVENANCE](docs/PROVENANCE.md) for where everything comes from.
 
-Read this in Arabic: [README.ar.md](README.ar.md).
+Available languages: [العربية](README.ar.md) · [简体中文](README.zh-CN.md)
 
 ## Install the skills
 
