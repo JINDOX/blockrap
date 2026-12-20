@@ -405,9 +405,15 @@ class OutputSampleTests(unittest.TestCase):
     def samples() -> List[Fence]:
         return [f for f in all_fences() if f.lang == "text" and "blockrap-output" in f.tags]
 
-    def test_both_readmes_show_a_sample(self):
-        found = sorted(f.path.name for f in self.samples() if f.path.parent == ROOT)
-        self.assertEqual(found, ["README.ar.md", "README.md"])
+    def test_all_readmes_show_a_sample(self):
+        readmes = [
+            p.name for p in ROOT.glob("README*.md")
+            if p.is_file() and re.fullmatch(r"README(?:\.[a-z]{2,3}(?:-[A-Za-z0-9]+)*)?\.md", p.name)
+        ]
+        self.assertIn("README.md", readmes)
+        self.assertIn("README.ar.md", readmes)
+        found = [f.path.name for f in self.samples() if f.path.parent == ROOT]
+        self.assertCountEqual(found, readmes)
 
     def test_samples_are_what_the_tool_writes(self):
         for fence in self.samples():
